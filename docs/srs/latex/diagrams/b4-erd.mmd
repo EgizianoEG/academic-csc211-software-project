@@ -1,0 +1,122 @@
+%%{init: {"flowchart": {"defaultRenderer": "elk", "nodeSpacing": 36, "rankSpacing": 68}}}%%
+flowchart TB
+    %% Entities
+    USER["User"]:::entity
+    ACC["Account"]:::entity
+    CAT["Category"]:::entity
+    REC["Record"]:::entity
+    BUD["Budget"]:::entity
+    OTP["ResetOtp"]:::entity
+    ATT["LoginAttempt"]:::entity
+
+    %% Relationships
+    R1{"Owns"}:::rel
+    R2{"Defines"}:::rel
+    R3{"Holds"}:::rel
+    R4{"Classifies"}:::rel
+    R5{"Limits"}:::rel
+    R6{"Receives<br/>transfer"}:::rel
+    R7{"Requests"}:::rel
+
+    %% Relationship edges
+    USER ---|1| R1
+    R1 ===|N| ACC
+
+    USER ---|1| R2
+    R2 ===|N| CAT
+
+    ACC ---|1| R3
+    R3 ===|N| REC
+
+    CAT ---|1| R4
+    R4 ===|N| REC
+
+    CAT ---|1| R5
+    R5 ===|1| BUD
+
+    ACC ---|1| R6
+    R6 ---|N| REC
+
+    USER ---|1| R7
+    R7 ===|N| OTP
+
+    %% User attributes
+    UA1(["user_id"]):::key
+    UA2(["email"])
+    UA3(["password_hash"])
+    UA4(["currency"])
+    USER --- UA1
+    USER --- UA2
+    USER --- UA3
+    USER --- UA4
+
+    %% Account attributes
+    AA1(["account_id"]):::key
+    AA2(["name"])
+    AA3(["type"])
+    AA4(["opening_balance"])
+    AA5(["is_archived"])
+    AA6(["current_balance"]):::derived
+    ACC --- AA1
+    ACC --- AA2
+    ACC --- AA3
+    ACC --- AA4
+    ACC --- AA5
+    ACC --- AA6
+
+    %% Category attributes
+    CA1(["category_id"]):::key
+    CA2(["name"])
+    CA3(["kind"])
+    CA4(["is_predefined"])
+    CAT --- CA1
+    CAT --- CA2
+    CAT --- CA3
+    CAT --- CA4
+
+    %% Record attributes
+    RA1(["record_id"]):::key
+    RA2(["kind"])
+    RA3(["date"])
+    RA4(["amount"])
+    RA5(["note"])
+    REC --- RA1
+    REC --- RA2
+    REC --- RA3
+    REC --- RA4
+    REC --- RA5
+
+    %% Budget attributes
+    BA1(["budget_id"]):::key
+    BA2(["monthly_amount"])
+    BA3(["spent"]):::derived
+    BA4(["status"]):::derived
+    BUD --- BA1
+    BUD --- BA2
+    BUD --- BA3
+    BUD --- BA4
+
+    %% ResetOtp attributes
+    OA1(["otp_id"]):::key
+    OA2(["code_hash"])
+    OA3(["issued_at"])
+    OA4(["expires_at"])
+    OA5(["is_used"])
+    OTP --- OA1
+    OTP --- OA2
+    OTP --- OA3
+    OTP --- OA4
+    OTP --- OA5
+
+    %% LoginAttempt attributes
+    LA1(["ip_address"]):::key
+    LA2(["failed_count"])
+    LA3(["blocked_until"])
+    ATT --- LA1
+    ATT --- LA2
+    ATT --- LA3
+
+    classDef entity fill:#e2e8f0,stroke:#1e3a5f,stroke-width:3px,color:#111827,font-weight:bold;
+    classDef rel fill:#eef3f8,stroke:#1e3a5f,stroke-width:2px,color:#111827;
+    classDef key fill:#ffffff,stroke:#1e3a5f,stroke-width:2px,font-weight:bold,text-decoration:underline,color:#111827;
+    classDef derived fill:#ffffff,stroke:#475569,stroke-width:1.8px,stroke-dasharray:5 3,color:#111827;

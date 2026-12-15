@@ -1,0 +1,1191 @@
+% !TEX program = lualatex
+% ============================================================================
+% Software Requirements Specification (SRS) for Netleft
+% Template: Karl E. Wiegers (2002) / ISO/IEC/IEEE 29148:2018
+% Compilable with LuaLaTeX (recommended), XeLaTeX, or pdfLaTeX.
+% ============================================================================
+\documentclass[11pt,a4paper,oneside]{article}
+
+% --- Engine & Font Setup ----------------------------------------------------
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \usepackage[scaled=0.92]{helvet}
+  \usepackage{inconsolata}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Latin Modern Roman}
+  \setsansfont{Latin Modern Sans}
+  \setmonofont{Latin Modern Mono}[Scale=0.9]
+\fi
+
+% --- Core Layout & Typography -----------------------------------------------
+\usepackage[
+  a4paper,
+  top=2.5cm,
+  bottom=2.4cm,
+  left=2.2cm,
+  right=2.2cm,
+  headheight=24pt,
+  headsep=16pt,
+  footskip=24pt
+]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.12}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% --- Colors (Print-Friendly, High-Contrast Palette) -------------------------
+\usepackage[dvipsnames,table]{xcolor}
+\definecolor{NetNavy}{HTML}{1E3A5F}
+\definecolor{NetSlate}{HTML}{475569}
+\definecolor{NetDark}{HTML}{111827}
+\definecolor{NetTint}{HTML}{F4F7FA}
+\definecolor{NetBorder}{HTML}{CBD5E1}
+\definecolor{PrioHighBg}{HTML}{FEE2E2}
+\definecolor{PrioHighFg}{HTML}{991B1B}
+\definecolor{PrioMedBg}{HTML}{FEF3C7}
+\definecolor{PrioMedFg}{HTML}{92400E}
+\definecolor{PrioLowBg}{HTML}{E0F2FE}
+\definecolor{PrioLowFg}{HTML}{075985}
+
+% --- Tables, Lists, Figures, Landscape & Callouts ---------------------------
+\usepackage{tabularray}
+\UseTblrLibrary{booktabs,varwidth}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.5em, itemsep=2.5pt, topsep=3pt}
+\setlist[enumerate]{leftmargin=1.8em, itemsep=2.5pt, topsep=3pt}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{float}
+\usepackage{pdflscape}
+\usepackage[
+  font=small,
+  labelfont={bf,color=NetNavy},
+  textfont={it,color=NetDark},
+  skip=8pt
+]{caption}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usetikzlibrary{shapes.geometric,arrows.meta}
+
+% --- Section Headings -------------------------------------------------------
+\usepackage{titlesec}
+\titleformat{\section}
+  {\Large\bfseries\sffamily\color{NetNavy}}
+  {\thesection}{0.75em}{}
+  [\vspace{2pt}\color{NetNavy}\titlerule]
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+
+\titleformat{\subsection}
+  {\large\bfseries\sffamily\color{NetDark}}
+  {\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{13pt}{5pt}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\sffamily\color{NetSlate}}
+  {\thesubsubsection}{0.5em}{}
+\titlespacing*{\subsubsection}{0pt}{9pt}{3pt}
+
+% --- Headers, Footers & Page Numbering --------------------------------------
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{NetSlate}\textbf{Netleft} --- Software Requirements Specification}
+\fancyhead[R]{\small\sffamily\color{NetSlate}\nouppercase{\leftmark}}
+\fancyfoot[L]{\small\sffamily\color{NetSlate}Version 1.0}
+\fancyfoot[R]{\small\sffamily\color{NetSlate}Page \thepage\ of \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{NetBorder}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{NetBorder}\leaders\hrule height \footrulewidth\hfill}}
+
+% --- Hyperlinks & PDF Metadata ----------------------------------------------
+\usepackage[hidelinks,plainpages=false,pdfpagelabels]{hyperref}
+\hypersetup{
+  pdftitle={Software Requirements Specification for Netleft (v1.0)},
+  pdfauthor={Netleft Team},
+  pdfsubject={Software Requirements Specification},
+  pdfkeywords={SRS, Netleft, Personal Finance, Requirements Engineering},
+  colorlinks=true,
+  linkcolor=NetNavy,
+  urlcolor=NetNavy,
+  citecolor=NetNavy,
+  bookmarksopen=true,
+  bookmarksnumbered=true
+}
+\usepackage{bookmark}
+
+% --- Custom Helpers & Badges ------------------------------------------------
+\newcommand{\reqid}[1]{\textsf{\textbf{\color{NetNavy}#1}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\prioH}{\colorbox{PrioHighBg}{\textcolor{PrioHighFg}{\sffamily\bfseries\footnotesize\ H\ }}}
+\newcommand{\prioM}{\colorbox{PrioMedBg}{\textcolor{PrioMedFg}{\sffamily\bfseries\footnotesize\ M\ }}}
+\newcommand{\prioL}{\colorbox{PrioLowBg}{\textcolor{PrioLowFg}{\sffamily\bfseries\footnotesize\ L\ }}}
+
+\newtcolorbox{srsnote}[1][]{
+  enhanced,
+  breakable,
+  colback=NetTint,
+  colframe=NetNavy,
+  colbacktitle=NetNavy,
+  coltitle=white,
+  boxrule=0pt,
+  leftrule=3pt,
+  arc=1pt,
+  left=10pt,
+  right=10pt,
+  top=7pt,
+  bottom=7pt,
+  fonttitle=\sffamily\bfseries\small,
+  #1
+}
+
+% Global tabularray theme for clean, print-ready tables
+\DefTblrTemplate{contfoot-text}{default}{\footnotesize\itshape\color{NetSlate}Continued on next page}
+\DefTblrTemplate{conthead-text}{default}{\footnotesize\itshape\color{NetSlate}(Continued)}
+\SetTblrStyle{caption-tag}{font=\small\bfseries, fg=NetNavy}
+\SetTblrStyle{caption-text}{font=\small\itshape, fg=NetDark}
+
+% Plain longtblr theme (no numbered caption) for functional requirement tables
+\NewTblrTheme{reqplain}{
+  \DefTblrTemplate{firsthead}{default}{}
+  \DefTblrTemplate{middlehead,lasthead}{default}{\footnotesize\itshape\color{NetSlate}(Requirements continued)}
+}
+
+\NewDocumentEnvironment{reqtable}{+b}{%
+  \begin{longtblr}[
+    theme=reqplain,
+    label=none,
+    entry=none
+  ]{
+    width=\linewidth,
+    rowhead=1,
+    colspec={Q[l,wd=2.8cm] X[l] Q[c,wd=1.4cm]},
+    hlines={NetBorder},
+    hline{1,Z}={1pt,NetNavy},
+    hline{2}={0.8pt,NetNavy},
+    row{even}={bg=NetTint},
+    cells={font=\small, valign=t},
+    column{1}={font=\sffamily\bfseries\footnotesize, fg=NetNavy},
+    column{3}={valign=m},
+    row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+    rowsep=4.5pt,
+    colsep=6pt
+  }%
+    #1%
+  \end{longtblr}%
+}{}
+
+% ============================================================================
+\begin{document}
+\pagenumbering{Alph}
+
+% ============================================================================
+% COVER PAGE
+% ============================================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{flushleft}
+    {\color{NetNavy}\rule{\linewidth}{2.5pt}}
+    \vspace{1.3cm}
+
+    {\sffamily\bfseries\large\color{NetSlate} SOFTWARE REQUIREMENTS SPECIFICATION}
+
+    \vspace{0.55cm}
+    {\sffamily\bfseries\fontsize{38}{44}\selectfont\color{NetNavy} Netleft}
+
+    \vspace{0.3cm}
+    {\sffamily\Large\color{NetDark} Browser-Based Personal Finance Web Application}
+
+    \vspace{0.75cm}
+    {\color{NetNavy}\rule{4.5cm}{2pt}}
+  \end{flushleft}
+
+  \vspace{1.2cm}
+
+  {\sffamily\bfseries\small\color{NetNavy} DOCUMENT SUMMARY}
+  \vspace{0.3cm}
+
+  {\color{NetDark}
+    This Software Requirements Specification (SRS) defines the complete functional, external interface, and nonfunctional requirements for release 1.0 of \textbf{Netleft}, a browser-based personal finance application for recording income, expenses, and transfers, organizing transactions by account and category, monitoring monthly budgets with in-app alerts, and generating interactive reports and exports.
+  }
+
+  \vspace{1.1cm}
+  {\color{NetBorder}\rule{\linewidth}{0.6pt}}
+  \vspace{0.6cm}
+
+  \begin{tblr}{
+    width=\linewidth,
+    colspec={Q[l,wd=3.4cm,font=\sffamily\bfseries\color{NetNavy}] X[l,font=\sffamily\color{NetDark}]},
+    cells={valign=t},
+    rowsep=7pt,
+    colsep=4pt
+  }
+    Version:      & 1.0 \\
+    Prepared by:  & {%
+      \begin{tabular}[t]{@{}l@{\hspace{2em}}l@{}}
+        Mostafa Ahmed     & {\color{NetSlate}320240015} \\
+        Karim Hassan      & {\color{NetSlate}320240020} \\
+        Abdulrahman Salem & {\color{NetSlate}320240133} \\
+      \end{tabular}%
+    } \\
+    Organization: & {Egypt-Japan University for Science and Technology \\ Computer Science and Information Technology Department} \\
+    Date created: & 2026-11-25 \\
+    Template:     & Karl E. Wiegers, \textit{Software Requirements Specification} template (2002) \\
+    Standard:     & Aligned with ISO/IEC/IEEE 29148:2018 \\
+  \end{tblr}
+
+  \vfill
+
+  {\color{NetBorder}\rule{\linewidth}{0.6pt}}
+  \vspace{0.25cm}
+  {\small\sffamily\color{NetSlate}
+    \textbf{Netleft SRS --- Release 1.0} \hfill Prepared for CSC211 --- Software Engineering Course
+  }
+\end{titlepage}
+
+% ============================================================================
+% FRONT MATTER
+% ============================================================================
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\section*{Revision History}
+\addcontentsline{toc}{section}{Revision History}
+\markboth{Revision History}{Revision History}
+
+\begin{longtblr}[
+  caption={Document Revision History},
+  label={tab:rev-history}
+]{
+  width=\linewidth,
+  rowhead=1,
+  colspec={Q[l,wd=1.8cm] Q[l,wd=2.2cm] X[l] Q[c,wd=1.5cm]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  hline{2}={0.8pt,NetNavy},
+  row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+  row{even}={bg=NetTint},
+  cells={font=\small, valign=t},
+  rowsep=4.5pt,
+  colsep=6pt
+}
+  Name & Date & Reason for changes & Version \\
+  {[Team]} & 2026-11-20 & Initial draft & 0.1 \\
+  {[Team]} & 2026-11-24 & Restructured to match the template; scoped as a subset of a comparable product; added accounts, income and transfers; made requirements measurable & 0.2 \\
+  {[Team]} & 2026-11-24 & Customization: purpose statement no longer names a comparable product; backend stack left open (Java Spring Boot or Python 3.14) with PostgreSQL fixed; video tutorials dropped; OTP-based password reset (20 minutes); login blocking by IP address; 8-account and 64-bit limits; Budgets and Alerts reduced to 3 requirements & 0.3 \\
+  {[Team]} & 2026-11-24 & Product named \textbf{Netleft}; added use case, context and level-1 DFD, Chen ERD and sequence diagrams (Appendix B); consolidated into a single Markdown document & 1.0 \\
+\end{longtblr}
+
+\newpage
+\tableofcontents
+\newpage
+\listoffigures
+\vspace{1cm}
+\listoftables
+\newpage
+
+% ============================================================================
+% MAIN BODY
+% ============================================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ----------------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{Purpose}
+\label{sec:purpose}
+
+This SRS specifies the requirements for release 1.0 of \textbf{Netleft}, a browser-based personal finance application for recording income and expenses, organizing them by account and category, tracking monthly budgets, and viewing reports. The product is developed as a demonstration project for the CSC211 Software Engineering course. This SRS covers the whole of release 1.0; mobile apps, premium features and bank integrations are excluded (see Section~\ref{sec:scope}).
+
+\subsection{Document Conventions}
+\label{sec:conventions}
+
+\begin{itemize}
+  \item Functional requirements are identified as \reqid{REQ-<FEATURE>-<n>} (for example, \reqid{REQ-REC-3}), nonfunctional requirements as \reqid{NFR-<AREA>-<n>}, and business rules as \reqid{BR-<n>}. Use cases are \reqid{UC-<nn>} and sequence diagrams \reqid{SD-<n>}.
+  \item Every requirement carries its own priority: \prioH{} (\textbf{High}, release cannot ship without it), \prioM{} (\textbf{Medium}, expected in release 1.0), and \prioL{} (\textbf{Low}, include if schedule permits).
+  \item The word \textit{shall} marks a mandatory requirement. \textit{TBD} marks information not yet available; each TBD is tracked in Appendix~\ref{app:issues}.
+  \item Each requirement is written to be testable: it states a condition, a response and, where relevant, a measurable limit.
+  \item The use case diagram is drawn in standard UML 2.5 notation using TikZ; the remaining analysis diagrams were authored in Mermaid (\url{https://mermaid.js.org}) and rendered as high-resolution print-ready figures. Notation is explained in Appendix~\ref{app:models}.
+\end{itemize}
+
+\subsection{Intended Audience and Reading Suggestions}
+\label{sec:audience}
+
+\begin{longtblr}[
+  caption={Intended Audience and Suggested Reading Path},
+  label={tab:audience}
+]{
+  width=\linewidth,
+  rowhead=1,
+  colspec={Q[l,wd=4.5cm,font=\bfseries] X[l]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  hline{2}={0.8pt,NetNavy},
+  row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+  row{even}={bg=NetTint},
+  cells={font=\small, valign=t},
+  rowsep=4pt,
+  colsep=6pt
+}
+  Reader & Suggested sections \\
+  Project managers & 1, 2 and Appendix C \\
+  Developers and designers & 2.5, 3, 4, 5 and Appendix B \\
+  Testers & 3 (every requirement), 5 and the conventions in 1.2 \\
+  Instructors / reviewers & All sections; start with 1.4, 2 and Appendix B \\
+  End users & 2 and 3 \\
+\end{longtblr}
+
+Section~\ref{sec:overall} describes the product in general terms; Section~\ref{sec:features} specifies functional requirements by feature; Section~\ref{sec:interfaces} specifies external interfaces; Section~\ref{sec:nfr} specifies nonfunctional requirements; Section~\ref{sec:other} lists other requirements. The appendices contain the glossary, the analysis models and the issues list.
+
+\subsection{Project Scope}
+\label{sec:scope}
+
+Netleft helps individuals gain awareness of and control over their spending. Its objectives are to let a user (1) record every income, expense and transfer in under 30 seconds, (2) see where money goes through charts and summaries, and (3) be warned before exceeding a self-set budget.
+
+Because Netleft is a course demo, only a focused subset of the functionality typical of personal-finance apps is in scope:
+
+\begin{longtblr}[
+  caption={Project Scope for Release 1.0},
+  label={tab:scope}
+]{
+  width=\linewidth,
+  rowhead=1,
+  colspec={X[l] X[l]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  hline{2}={0.8pt,NetNavy},
+  row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+  row{even}={bg=NetTint},
+  cells={font=\small, valign=t},
+  rowsep=4pt,
+  colsep=6pt
+}
+  In scope (release 1.0) & Out of scope (not planned for 1.0) \\
+  User registration, login, OTP password reset & Mobile apps (iOS, Android) and offline mode \\
+  Multiple accounts (cash, bank, card, savings) in one currency & Multi-currency and exchange rates \\
+  Income, expense and transfer records & Bank synchronization and automatic import \\
+  Predefined and custom categories & Labels, photos, location, recurring and planned payments \\
+  Monthly budgets per category with in-app alerts & Shared accounts and multi-user access \\
+  Dashboard, monthly and yearly reports & Savings goals, debt tracking, premium subscription \\
+  CSV and PDF export & Multi-language UI, admin console, email notifications other than the reset OTP \\
+\end{longtblr}
+
+\subsection{References}
+\label{sec:references}
+
+\begin{enumerate}
+  \item ISO/IEC/IEEE 29148:2018, \textit{Systems and software engineering -- Life cycle processes -- Requirements engineering} (supersedes IEEE 830-1998).
+  \item K. Wiegers, \textit{Software Requirements Specification} template, 2002.
+  \item BudgetBakers, \textit{Wallet} application, \url{https://budgetbakers.com} (a comparable existing product, used only as a feature reference; no internal documentation was used).
+  \item Spring Boot reference documentation, \url{https://docs.spring.io/spring-boot/} (relevant if the Java option is chosen).
+  \item Python 3.14 documentation, \url{https://docs.python.org/3.14/} (relevant if the Python option is chosen).
+  \item PostgreSQL documentation, \url{https://www.postgresql.org/docs/}.
+  \item Tailwind CSS documentation, \url{https://tailwindcss.com/docs}.
+  \item Chart.js documentation, \url{https://www.chartjs.org/docs}.
+  \item Microsoft REST API Guidelines, \url{https://github.com/microsoft/api-guidelines}.
+  \item OWASP Application Security Verification Standard (ASVS) 4.0.
+  \item Mermaid documentation, \url{https://mermaid.js.org} (diagram syntax).
+  \item P. Chen, ``The Entity-Relationship Model: Toward a Unified View of Data'', \textit{ACM TODS} 1(1), 1976 (ER notation used in Appendix~\ref{app:erd}).
+\end{enumerate}
+
+% ----------------------------------------------------------------------------
+\section{Overall Description}
+\label{sec:overall}
+
+\subsection{Product Perspective}
+\label{sec:perspective}
+
+Netleft is a new, self-contained product; it replaces no existing system. It is a single-page-style web front end that talks to a backend service (Java with Spring Boot or Python 3.14, to be decided) through a REST API over HTTPS, and the backend persists data in a PostgreSQL relational database. It sends email through an external SMTP service, used only to deliver password-reset OTPs. The system context is shown in Appendix~\ref{app:context-dfd} and its internal data flows in Appendix~\ref{app:level1-dfd}.
+
+\subsection{Product Features}
+\label{sec:product-features}
+
+\begin{itemize}
+  \item \textbf{User authentication:} registration, login, logout, OTP password reset, account deletion
+  \item \textbf{Account management:} create and manage financial accounts with balances
+  \item \textbf{Record management:} income, expense and transfer records with filtering
+  \item \textbf{Category management:} predefined and custom categories
+  \item \textbf{Budgets and alerts:} monthly category budgets with in-app status alerts
+  \item \textbf{Dashboard and reports:} summary view, bar and pie charts, monthly and yearly reports
+  \item \textbf{Data export:} CSV and PDF
+\end{itemize}
+
+\subsection{User Classes and Characteristics}
+\label{sec:user-classes}
+
+\begin{longtblr}[
+  caption={User Classes and Characteristics},
+  label={tab:user-classes}
+]{
+  width=\linewidth,
+  rowhead=1,
+  colspec={Q[l,wd=4.2cm,font=\bfseries] X[l] Q[c,wd=2.0cm]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  hline{2}={0.8pt,NetNavy},
+  row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+  row{even}={bg=NetTint},
+  cells={font=\small, valign=t},
+  rowsep=4pt,
+  colsep=6pt
+}
+  User class & Characteristics & Priority \\
+  Registered user (favored) & Individual managing personal finances; basic financial literacy; uses a laptop or phone browser a few times per week; no technical expertise & Primary \\
+  Visitor (unauthenticated) & Can reach only the landing, registration, login and password-reset pages & Secondary \\
+\end{longtblr}
+
+No administrator class exists in release 1.0 (see \reqid{BR-3} and Issue \reqid{I-2}).
+
+\subsection{Operating Environment}
+\label{sec:environment}
+
+\begin{itemize}
+  \item \textbf{Client:} current and previous major versions of Chrome, Firefox, Edge and Safari, with JavaScript enabled; viewport widths from 360~px to 1920~px.
+  \item \textbf{Server:} Linux (Ubuntu LTS); Java with Spring Boot or Python 3.14 (final choice open, see Issue \reqid{I-5}).
+  \item \textbf{Database:} PostgreSQL in all environments (development, test and production), whichever backend is chosen.
+\end{itemize}
+
+\subsection{Design and Implementation Constraints}
+\label{sec:constraints}
+
+\begin{itemize}
+  \item All client-server communication shall use HTTPS (TLS 1.2 or later).
+  \item The backend shall be implemented either in Java with Spring Boot or in Python 3.14; this choice is open (Issue \reqid{I-5}) and shall be made before design starts. The UI shall use Tailwind CSS and Chart.js.
+  \item The database shall be PostgreSQL for either backend option and shall support concurrent writes from at least 1,000 simultaneous users.
+  \item Monetary amounts shall be stored as signed 64-bit integers in minor units (for example, piastres), never as floating point; no stored amount, balance or total shall exceed the signed 64-bit range (see \reqid{REQ-REC-5}).
+  \item The system shall follow GDPR-like principles: data minimization, user access to their data, and deletion on request.
+  \item The project is bounded by a single academic term; requirements marked \prioL{} may be dropped.
+\end{itemize}
+
+\subsection{User Documentation}
+\label{sec:user-docs}
+
+\begin{itemize}
+  \item Online user guide covering every feature in Section~\ref{sec:features} (delivered with release 1.0).
+  \item FAQ page (delivered with release 1.0).
+  \item Contextual help text on forms (delivered with release 1.0).
+\end{itemize}
+
+\subsection{Assumptions and Dependencies}
+\label{sec:assumptions}
+
+\begin{itemize}
+  \item Users have a stable internet connection and a supported browser.
+  \item All of a user's accounts use one currency, chosen at registration.
+  \item A single application time zone, set at deployment, defines calendar-month boundaries.
+  \item An SMTP provider is available to deliver password-reset OTP emails (provider TBD, Issue \reqid{I-3}).
+  \item Chart.js and a PDF generation library are available under licenses compatible with the course project.
+  \item If any assumption fails (for example, no SMTP provider is available), \reqid{REQ-AUTH-4} cannot be fulfilled as written.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\section{System Features}
+\label{sec:features}
+
+% --- 3.1 --------------------------------------------------------------------
+\subsection{User Authentication}
+\label{sec:feat-auth}
+
+\subsubsection{Description and Priority}
+Secure registration, login, logout, session handling, OTP password reset and account deletion. \textbf{Priority:} \prioH{} (High).
+
+\subsubsection{Stimulus/Response Sequences}
+\begin{itemize}
+  \item Visitor submits the registration form $\rightarrow$ system validates, creates the user with default categories, logs the user in.
+  \item User submits valid credentials $\rightarrow$ system creates a session and shows the dashboard.
+  \item User submits invalid credentials $\rightarrow$ system shows a generic error without revealing which field was wrong.
+  \item User requests password reset $\rightarrow$ system emails a one-time password (OTP); the user enters the OTP and a new password to complete the reset.
+\end{itemize}
+See also \reqid{SD-1} and \reqid{SD-2} in Appendix~\ref{app:seq}.
+
+\subsubsection{Functional Requirements}
+
+\begin{reqtable}
+  ID & Requirement & Priority \\
+  REQ-AUTH-1 & The system shall allow a visitor to register with a unique email address, a password and a currency code. Duplicate emails shall be rejected with an error message. & \prioH{} \\
+  REQ-AUTH-2 & The system shall require passwords of at least 8 characters containing at least one letter and one digit, and shall reject weaker passwords with an explanatory message. & \prioH{} \\
+  REQ-AUTH-3 & The system shall store passwords only as salted hashes produced by bcrypt or Argon2; plaintext passwords shall never be stored or logged. & \prioH{} \\
+  REQ-AUTH-4 & When a user requests a password reset, the system shall email a 6-digit one-time password (OTP) to the registered address. The OTP shall be single-use and shall expire 20 minutes after it is issued; the user may set a new password only by entering a valid, unexpired OTP. & \prioH{} \\
+  REQ-AUTH-5 & After 5 consecutive failed login attempts from the same IP address, the system shall reject all further login attempts from that IP address for 15 minutes, regardless of the email entered. A successful login from that address resets its failure count. & \prioM{} \\
+  REQ-AUTH-6 & The system shall end a session after 30 minutes of inactivity and when the user logs out. & \prioH{} \\
+  REQ-AUTH-7 & The system shall let a logged-in user delete their account after re-entering the password, and shall permanently erase all of that user's data within 30 days. & \prioM{} \\
+\end{reqtable}
+
+% --- 3.2 --------------------------------------------------------------------
+\subsection{Account Management}
+\label{sec:feat-acc}
+
+\subsubsection{Description and Priority}
+A user organizes money into accounts (for example, wallet cash, checking, credit card, savings), each with its own balance. \textbf{Priority:} \prioH{} (High).
+
+\subsubsection{Stimulus/Response Sequences}
+\begin{itemize}
+  \item User fills in the new-account form $\rightarrow$ system creates the account and shows it with its opening balance.
+  \item User opens the accounts page $\rightarrow$ system lists each account with its current balance and the total across accounts.
+\end{itemize}
+
+\subsubsection{Functional Requirements}
+
+\begin{reqtable}
+  ID & Requirement & Priority \\
+  REQ-ACC-1 & The system shall let a user create an account with a name (1--50 characters, unique per user), a type (cash, bank, card or savings) and an opening balance. & \prioH{} \\
+  REQ-ACC-2 & The system shall let a user rename an account or change its type. & \prioM{} \\
+  REQ-ACC-3 & The current balance of an account shall equal its opening balance plus income and incoming transfers minus expenses and outgoing transfers, and shall be recalculated whenever a record is added, edited or deleted. & \prioH{} \\
+  REQ-ACC-4 & The system shall allow deleting an account only after the user confirms that all of its records will also be deleted; the system shall allow archiving as an alternative that hides the account but keeps its records. & \prioM{} \\
+  REQ-ACC-5 & The system shall limit each user to a maximum of 8 accounts and shall reject creation of a ninth account with an explanatory message. & \prioL{} \\
+\end{reqtable}
+
+% --- 3.3 --------------------------------------------------------------------
+\subsection{Record Management}
+\label{sec:feat-rec}
+
+\subsubsection{Description and Priority}
+Core function: create, view, edit, delete and filter income, expense and transfer records. \textbf{Priority:} \prioH{} (High).
+
+\subsubsection{Stimulus/Response Sequences}
+\begin{itemize}
+  \item User submits the add-record form $\rightarrow$ system validates, stores the record, updates the account balance and refreshes the dashboard (see \reqid{SD-3} in Appendix~\ref{app:seq}).
+  \item User submits invalid data $\rightarrow$ system keeps the form contents and shows a message next to each invalid field.
+  \item User applies filters $\rightarrow$ system shows only matching records, newest first, 20 per page.
+\end{itemize}
+
+\subsubsection{Functional Requirements}
+
+\begin{reqtable}
+  ID & Requirement & Priority \\
+  REQ-REC-1 & The system shall let a user add an expense or income record with date, amount, account, category and an optional note (up to 255 characters). & \prioH{} \\
+  REQ-REC-2 & The system shall let a user add a transfer between two different accounts of the same user; a transfer shall not count as income or expense in budgets or reports. & \prioM{} \\
+  REQ-REC-3 & The system shall let a user edit any field of an existing record and shall update affected balances. & \prioH{} \\
+  REQ-REC-4 & The system shall let a user delete a record after confirmation and shall update affected balances. & \prioH{} \\
+  REQ-REC-5 & The system shall validate that the amount is greater than 0, has at most 2 decimal places and, in minor units, does not exceed the signed 64-bit integer maximum (9,223,372,036,854,775,807). The system shall reject any create or edit that would push an account balance or stored total beyond that limit, and shall validate that the date is a valid calendar date. & \prioH{} \\
+  REQ-REC-6 & The system shall filter the record list by date range, account, category, record type and free-text search of the note, and shall combine filters with logical AND. & \prioH{} \\
+  REQ-REC-7 & The system shall list records sorted by date descending by default, with 20 records per page, and shall let the user sort by amount. & \prioM{} \\
+  REQ-REC-8 & Records dated in the future shall be allowed and shall be flagged as upcoming; they shall not affect balances until their date arrives. & \prioL{} \\
+\end{reqtable}
+
+% --- 3.4 --------------------------------------------------------------------
+\subsection{Category Management}
+\label{sec:feat-cat}
+
+\subsubsection{Description and Priority}
+Categories group records for budgets and reports. \textbf{Priority:} \prioM{} (Medium).
+
+\subsubsection{Stimulus/Response Sequences}
+\begin{itemize}
+  \item New user registers $\rightarrow$ system creates a default set of categories.
+  \item User deletes a category that has records $\rightarrow$ system asks which category to reassign them to, then deletes it.
+\end{itemize}
+
+\subsubsection{Functional Requirements}
+
+\begin{reqtable}
+  ID & Requirement & Priority \\
+  REQ-CAT-1 & The system shall provide at least 10 predefined expense categories (for example, Food, Transport, Housing, Health) and 3 predefined income categories (for example, Salary, Gifts, Other). & \prioM{} \\
+  REQ-CAT-2 & The system shall let a user create, rename and delete custom categories, with names unique per user and record type. & \prioM{} \\
+  REQ-CAT-3 & When a category with records is deleted, the system shall require the user to reassign those records to another category of the same type. & \prioM{} \\
+  REQ-CAT-4 & The system shall not allow deletion of the predefined category ``Other''. & \prioL{} \\
+\end{reqtable}
+
+% --- 3.5 --------------------------------------------------------------------
+\subsection{Budgets and Alerts}
+\label{sec:feat-bgt}
+
+\subsubsection{Description and Priority}
+Users set a monthly spending limit per expense category and are warned as spending approaches and passes the limit. Alerts are shown in the application only. \textbf{Priority:} \prioM{} (Medium).
+
+\subsubsection{Stimulus/Response Sequences}
+\begin{itemize}
+  \item User saves a budget for a category $\rightarrow$ system shows spent, remaining and percentage used for the current month.
+  \item User saves a record that moves a budget into Warning or Overspent $\rightarrow$ system shows an in-app alert and updates the budget status.
+  \item A new calendar month begins $\rightarrow$ system shows every budget with spending reset to zero.
+\end{itemize}
+
+\subsubsection{Functional Requirements}
+
+\begin{reqtable}
+  ID & Requirement & Priority \\
+  REQ-BGT-1 & The system shall let a user set, edit and delete one monthly budget amount per expense category; the amount shall be greater than 0 and within the limit of \reqid{REQ-REC-5}. & \prioM{} \\
+  REQ-BGT-2 & For each budget, the system shall display the amount spent, the amount remaining (negative when overspent) and the percentage used, where spent is the sum of expense records in that category, across all accounts, within the current calendar month (transfers and income excluded); spending resets at the start of each calendar month. & \prioM{} \\
+  REQ-BGT-3 & The system shall assign each budget a status of OK (below 90\% used), Warning (90\% to below 100\%) or Overspent (100\% or more), shall show it on the budgets page and dashboard, and shall show an in-app alert when saving a record changes a budget to Warning or Overspent. & \prioM{} \\
+\end{reqtable}
+
+% --- 3.6 --------------------------------------------------------------------
+\subsection{Dashboard and Reports}
+\label{sec:feat-rpt}
+
+\subsubsection{Description and Priority}
+Visual summaries of financial activity. \textbf{Priority:} \prioM{} (Medium).
+
+\subsubsection{Stimulus/Response Sequences}
+\begin{itemize}
+  \item User opens the dashboard $\rightarrow$ system shows current-month totals, account balances and top categories.
+  \item User selects a month or year on the reports page $\rightarrow$ system renders charts and totals for that period.
+\end{itemize}
+
+\subsubsection{Functional Requirements}
+
+\begin{reqtable}
+  ID & Requirement & Priority \\
+  REQ-RPT-1 & The dashboard shall show, for the current month, total income, total expenses, net amount, each account's balance, and the five categories with the highest spending. & \prioM{} \\
+  REQ-RPT-2 & The reports page shall show a pie chart of expenses by category and a bar chart of income versus expenses, for a selected month or year. & \prioM{} \\
+  REQ-RPT-3 & The reports page shall support monthly reports (bars per day) and yearly reports (bars per month). & \prioM{} \\
+  REQ-RPT-4 & The reports page shall let the user restrict a report to one or more accounts. & \prioL{} \\
+  REQ-RPT-5 & When no data exists for the selected period, the system shall display an empty-state message instead of an empty chart. & \prioL{} \\
+\end{reqtable}
+
+% --- 3.7 --------------------------------------------------------------------
+\subsection{Data Export}
+\label{sec:feat-exp}
+
+\subsubsection{Description and Priority}
+Users can download their data. \textbf{Priority:} \prioL{} (Low).
+
+\subsubsection{Stimulus/Response Sequences}
+\begin{itemize}
+  \item User chooses a date range and format, then clicks Export $\rightarrow$ system generates the file and the browser downloads it.
+\end{itemize}
+
+\subsubsection{Functional Requirements}
+
+\begin{reqtable}
+  ID & Requirement & Priority \\
+  REQ-EXP-1 & The system shall export the records matching the current filters to a UTF-8 CSV file with columns \code{date}, \code{type}, \code{account}, \code{category}, \code{amount} and \code{note}. & \prioL{} \\
+  REQ-EXP-2 & The system shall export the currently selected report (totals and charts) as a PDF. & \prioL{} \\
+  REQ-EXP-3 & Export of up to 10,000 records shall complete within 10 seconds. & \prioL{} \\
+\end{reqtable}
+
+% ----------------------------------------------------------------------------
+\section{External Interface Requirements}
+\label{sec:interfaces}
+
+\subsection{User Interfaces}
+\label{sec:ui}
+
+\begin{itemize}
+  \item \textbf{Pages:} landing, registration, login, password reset, dashboard, records list, add/edit record form, accounts, categories, budgets, reports, settings.
+  \item \textbf{Common elements:} top navigation bar on every authenticated page, toast notifications for success and errors, modal dialogs for destructive confirmations, an indicator for budget alerts.
+  \item \textbf{Behavior:} layouts shall be responsive from 360~px to 1920~px wide; forms shall show validation errors beside the field; error messages shall be in plain language without technical codes.
+  \item \textbf{Standards:} Tailwind CSS utility styling; WCAG 2.1 level AA contrast and keyboard operability for all forms. Detailed screen designs belong in a separate UI specification (TBD, Issue \reqid{I-4}).
+\end{itemize}
+
+\subsection{Hardware Interfaces}
+\label{sec:hw}
+
+None. The product runs in a browser on any device that supports the browsers in Section~\ref{sec:environment}.
+
+\subsection{Software Interfaces}
+\label{sec:sw}
+
+\begin{longtblr}[
+  caption={External Software Interfaces},
+  label={tab:sw-interfaces}
+]{
+  width=\linewidth,
+  rowhead=1,
+  colspec={Q[l,wd=4.2cm,font=\bfseries] Q[l,wd=3.6cm] X[l]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  hline{2}={0.8pt,NetNavy},
+  row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+  row{even}={bg=NetTint},
+  cells={font=\small, valign=t},
+  rowsep=4pt,
+  colsep=6pt
+}
+  Interface & Purpose & Data exchanged \\
+  Relational database (PostgreSQL) & Persistent storage & Users, accounts, categories, records, budgets, reset OTPs, login attempts \\
+  SMTP email service & Delivery of password-reset OTP emails & Recipient address, subject, message body \\
+  Chart.js (client library) & Rendering charts & Aggregated totals per category and period \\
+  PDF and CSV generation libraries & Export & Records and report data \\
+\end{longtblr}
+
+\subsection{Communications Interfaces}
+\label{sec:comms}
+
+\begin{itemize}
+  \item The client and backend shall communicate through a REST API using JSON over HTTPS (TLS 1.2 or later); plain HTTP requests shall be redirected to HTTPS.
+  \item The API shall use standard HTTP status codes and a consistent JSON error format.
+  \item The API shall limit each client to 100 requests per minute and respond with HTTP 429 beyond that.
+  \item Session cookies shall be marked \code{Secure}, \code{HttpOnly} and \code{SameSite=Lax}.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\section{Other Nonfunctional Requirements}
+\label{sec:nfr}
+
+\subsection{Performance Requirements}
+\label{sec:perf}
+
+\begin{itemize}
+  \item \reqid{NFR-PERF-1:} The dashboard shall load within 3 seconds (95th percentile) for a user with 12 months of data and up to 5,000 records on a 10~Mbps connection.
+  \item \reqid{NFR-PERF-2:} At least 95\% of API requests shall complete in under 500~ms with 1,000 concurrent users, verified by load testing.
+  \item \reqid{NFR-PERF-3:} Adding a record shall be reflected in the record list and balances within 1 second of submission.
+\end{itemize}
+
+\begin{srsnote}[title={Rationale}]
+  Fast feedback keeps data entry quick, which drives the product objective of recording a transaction in under 30 seconds.
+\end{srsnote}
+
+\subsection{Safety Requirements}
+\label{sec:safety}
+
+\begin{itemize}
+  \item \reqid{NFR-SAF-1:} The system shall back up the database daily and retain backups for 14 days (recovery point objective 24 hours).
+  \item \reqid{NFR-SAF-2:} The system shall be restorable from backup within 4 hours (recovery time objective), verified by a restore test before release.
+  \item \reqid{NFR-SAF-3:} Deleting a record, account or category shall require explicit user confirmation.
+\end{itemize}
+
+\subsection{Security Requirements}
+\label{sec:security}
+
+\begin{itemize}
+  \item \reqid{NFR-SEC-1:} All data in transit shall be encrypted with TLS 1.2 or later.
+  \item \reqid{NFR-SEC-2:} Passwords shall be hashed as specified in \reqid{REQ-AUTH-3}.
+  \item \reqid{NFR-SEC-3:} Every API request that reads or changes user data shall verify that the authenticated user owns the data (see \reqid{BR-1}).
+  \item \reqid{NFR-SEC-4:} The system shall protect against the OWASP Top 10 risks relevant to the design, in particular SQL injection (parameterized queries or ORM only), cross-site scripting (output escaping) and cross-site request forgery (anti-CSRF tokens).
+  \item \reqid{NFR-SEC-5:} The application shall collect only the data needed to operate (email, password hash, currency, financial records, security counters) and shall not share it with third parties.
+\end{itemize}
+
+\subsection{Software Quality Attributes}
+\label{sec:quality}
+
+\textbf{Relative priorities} (highest first): security and data correctness, then usability, then performance, then maintainability, then portability. Where they conflict---for example, a fast cache that could show a stale balance---correctness wins over speed; ease of use for first-time users wins over feature density.
+
+\begin{itemize}
+  \item \textbf{Correctness:} balances and report totals shall match the underlying records exactly (no rounding drift); verified by automated tests covering at least 90\% of balance and budget calculation code.
+  \item \textbf{Usability:} a first-time user shall be able to register and add a first expense within 3 minutes without help, verified with at least 5 test participants; the add-record form shall need no more than 5 user inputs for a typical expense.
+  \item \textbf{Reliability / availability:} the service shall be available at least 99\% of each month, excluding announced maintenance.
+  \item \textbf{Maintainability:} the codebase shall be modular (separate layers for routes, services and data access) with at least 80\% automated test coverage overall and a documented REST API.
+  \item \textbf{Portability:} the application shall work on the browsers in Section~\ref{sec:environment} without browser-specific code paths.
+  \item \textbf{Accessibility:} WCAG 2.1 AA, as in Section~\ref{sec:ui}.
+\end{itemize}
+
+\subsection{Business Rules}
+\label{sec:br}
+
+\begin{itemize}
+  \item \reqid{BR-1:} A user may view and modify only their own accounts, categories, records and budgets.
+  \item \reqid{BR-2:} Transfers shall move money between a user's own accounts and shall never change total net worth.
+  \item \reqid{BR-3:} Release 1.0 provides no administrator interface; operators shall not have any feature to view or edit users' financial data through the application.
+  \item \reqid{BR-4:} Each user has exactly one currency; all amounts are shown in that currency.
+  \item \reqid{BR-5:} Budgets apply per calendar month and are not carried over to the next month.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\section{Other Requirements}
+\label{sec:other}
+
+\begin{itemize}
+  \item \textbf{Appearance:} the application shall offer a light and a dark theme, selectable in settings and defaulting to the browser preference (priority \prioL{}).
+  \item \textbf{Internationalization:} the UI shall be in English only, but all user-facing text shall be kept in resource files so that translation can be added later; dates shall display in the user's locale.
+  \item \textbf{Legal:} the application shall provide a privacy notice and terms of use accepted at registration.
+  \item \textbf{Database:} schema changes shall be managed through versioned migrations.
+\end{itemize}
+
+% ============================================================================
+% APPENDICES
+% ============================================================================
+\newpage
+\appendix
+\renewcommand{\thefigure}{\thesection-\arabic{figure}}
+\counterwithin{figure}{section}
+
+% ----------------------------------------------------------------------------
+\section{Glossary}
+\label{app:glossary}
+
+\begin{longtblr}[
+  caption={Glossary of Terms and Abbreviations},
+  label={tab:glossary}
+]{
+  width=\linewidth,
+  rowhead=1,
+  colspec={Q[l,wd=3.8cm,font=\bfseries] X[l]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  hline{2}={0.8pt,NetNavy},
+  row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+  row{even}={bg=NetTint},
+  cells={font=\small, valign=t},
+  rowsep=4pt,
+  colsep=6pt
+}
+  Term & Definition \\
+  Account & A place where the user holds money (cash, bank, card, savings) with its own balance. \\
+  Balance & Opening balance plus income and incoming transfers minus expenses and outgoing transfers. \\
+  Budget & The maximum amount a user plans to spend in one expense category during one calendar month. \\
+  Category & A label such as Food or Salary used to group records. \\
+  Dashboard & The main summary page shown after login. \\
+  DFD & Data flow diagram: shows how data moves between external entities, processes and data stores. \\
+  ERD & Entity-relationship diagram: shows the data entities of the system and how they relate. \\
+  Expense / Income & A record of money leaving or entering an account. \\
+  IP address & The network address of the client making a request; used to block repeated failed logins. \\
+  Netleft & The name of the product specified in this document. \\
+  OTP & One-time password: a short numeric code, valid for a single use and a limited time, emailed to the user to authorize a password reset. \\
+  Record & Any income, expense or transfer entry. \\
+  REST & Representational State Transfer, an architectural style for web APIs. \\
+  SMTP & Simple Mail Transfer Protocol, used to send email. \\
+  SRS & Software Requirements Specification. \\
+  TLS & Transport Layer Security, the encryption used by HTTPS. \\
+  Transfer & A movement of money between two accounts of the same user. \\
+  Use case & A description of a goal a user (actor) achieves with the system. \\
+  WCAG & Web Content Accessibility Guidelines. \\
+\end{longtblr}
+
+% ----------------------------------------------------------------------------
+\newpage
+\section{Analysis Models}
+\label{app:models}
+
+This appendix holds the analysis models of the specification: a use case diagram, data flow diagrams (context and level 1), entity-relationship diagrams in Chen's and Crow's Foot notations, and black-box sequence diagrams. They describe \textit{what} the system does and which data it holds, not how it is built. Class-level sequence diagrams and the physical database schema belong in a separate design document (Issue \reqid{I-8}).
+
+The use case diagram (Appendix~\ref{app:use-case}) is authored directly in TikZ using standard UML 2.5 notation. The remaining diagrams were authored in Mermaid and rendered to high-resolution, print-friendly raster figures; because Mermaid has no native DFD or Chen notation, those are drawn with flowchart shapes. Each subsection states the notation used.
+
+% --- B.1 --------------------------------------------------------------------
+\subsection{Use Case Diagram}
+\label{app:use-case}
+
+\textbf{Notation (UML 2.5).} Stick figures on the left of the system boundary represent primary human actors; the stereotyped rectangle (\code{<<actor>>}) on the right represents a secondary external-system actor; ellipses inside the boundary are use cases; solid lines are associations; dashed lines with open arrowheads are \code{<<include>>} (base $\rightarrow$ included) and \code{<<extend>>} (extension $\rightarrow$ base) dependencies.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{\linewidth}{!}{\input{diagrams/b1-use-case.tex}}
+  \caption{UML 2.5 use case diagram of Netleft. Primary actors are shown on the left as stick figures, and the secondary external-system actor (Email Service) is shown on the right with the \code{<<actor>>} stereotype.}
+  \label{fig:use-case}
+\end{figure}
+
+\begin{longtblr}[
+  caption={Use Case Traceability Matrix},
+  label={tab:use-cases}
+]{
+  width=\linewidth,
+  rowhead=1,
+  colspec={Q[l,wd=4.0cm] Q[l,wd=3.2cm] X[l] Q[c,wd=1.5cm]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  hline{2}={0.8pt,NetNavy},
+  row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+  row{even}={bg=NetTint},
+  cells={font=\footnotesize, valign=t},
+  rowsep=3.5pt,
+  colsep=5pt
+}
+  Use case & Primary actor & Related requirements & Diagram \\
+  UC-01 Register & Visitor & REQ-AUTH-1, REQ-AUTH-2, REQ-AUTH-3, REQ-CAT-1 & -- \\
+  UC-02 Log in & Visitor & REQ-AUTH-5, REQ-AUTH-6 & SD-1 \\
+  UC-03 Log out & Registered User & REQ-AUTH-6 & -- \\
+  UC-04 Reset password with OTP & Visitor (Email Service secondary) & REQ-AUTH-2, REQ-AUTH-3, REQ-AUTH-4 & SD-2 \\
+  UC-05 Delete account & Registered User & REQ-AUTH-7 & -- \\
+  UC-06 Manage accounts & Registered User & REQ-ACC-1 to REQ-ACC-5 & -- \\
+  UC-07 Manage records & Registered User & REQ-REC-1, REQ-REC-3, REQ-REC-4, REQ-REC-5, REQ-REC-8 & SD-3 \\
+  UC-08 Record a transfer & Registered User & REQ-REC-2, BR-2 & -- \\
+  UC-09 Filter and search records & Registered User & REQ-REC-6, REQ-REC-7 & -- \\
+  UC-10 Manage categories & Registered User & REQ-CAT-1 to REQ-CAT-4 & -- \\
+  UC-11 Manage budgets & Registered User & REQ-BGT-1 & -- \\
+  UC-12 View budget status & Registered User & REQ-BGT-2, REQ-BGT-3 & SD-3 \\
+  UC-13 View dashboard & Registered User & REQ-RPT-1 & -- \\
+  UC-14 View reports & Registered User & REQ-RPT-2 to REQ-RPT-5 & -- \\
+  UC-15 Export data & Registered User & REQ-EXP-1 to REQ-EXP-3 & -- \\
+\end{longtblr}
+
+% --- B.2 --------------------------------------------------------------------
+\subsection{Context-Level Data Flow Diagram}
+\label{app:context-dfd}
+
+\textbf{Notation (Yourdon style).} Rectangles are external entities; the circle is the system as a single process; labeled arrows are data flows.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.45\textheight,keepaspectratio]{b2-context-dfd.png}
+  \caption{Context diagram (level 0).}
+  \label{fig:context-dfd}
+\end{figure}
+
+% --- B.3 --------------------------------------------------------------------
+\newpage
+\subsection{Level-1 Data Flow Diagram}
+\label{app:level1-dfd}
+
+\textbf{Notation.} Circles are numbered processes (each corresponds to a feature in Section~\ref{sec:features}); cylinders are data stores (each corresponds to an ERD entity); rectangles are external entities. Account deletion (\reqid{REQ-AUTH-7}) erases a user's rows in D1 and D4 to D7; those flows are omitted from the figure for readability.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{b3-level1-dfd.png}
+  \caption{Level-1 data flow diagram, decomposing process 0 of Figure~\ref{fig:context-dfd}.}
+  \label{fig:level1-dfd}
+\end{figure}
+
+\begin{longtblr}[
+  caption={Level-1 DFD Process-to-Feature and Data Store Mapping},
+  label={tab:dfd-processes}
+]{
+  width=\linewidth,
+  rowhead=1,
+  colspec={Q[l,wd=5.2cm,font=\bfseries] Q[c,wd=1.8cm] X[l]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  hline{2}={0.8pt,NetNavy},
+  row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+  row{even}={bg=NetTint},
+  cells={font=\small, valign=t},
+  rowsep=4pt,
+  colsep=6pt
+}
+  Process & Feature & Data stores accessed \\
+  1.0 Authenticate Users & 3.1 & D1, D2, D3 (writes default categories to D5) \\
+  2.0 Manage Accounts & 3.2 & D4 (reads D6 for balances) \\
+  3.0 Manage Records & 3.3 & D6 (reads D4, D5) \\
+  4.0 Manage Categories & 3.4 & D5 (updates D6 on reassignment) \\
+  5.0 Manage Budgets & 3.5 & D7 (reads D6) \\
+  6.0 Produce Dashboard and Reports & 3.6 & Reads D4, D5, D6, D7 \\
+  7.0 Export Data & 3.7 & Reads D6; receives report data from 6.0 \\
+\end{longtblr}
+
+\begin{longtblr}[
+  caption={Data Store to ERD Entity Mapping},
+  label={tab:dfd-stores}
+]{
+  width=0.65\linewidth,
+  rowhead=1,
+  colspec={X[l] X[l,font=\ttfamily]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  hline{2}={0.8pt,NetNavy},
+  row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+  row{even}={bg=NetTint},
+  cells={font=\small, valign=t},
+  rowsep=3.5pt,
+  colsep=6pt
+}
+  Data store & ERD entity (Appendix~\ref{app:erd}) \\
+  D1 Users & User \\
+  D2 Login Attempts & LoginAttempt \\
+  D3 Reset OTPs & ResetOtp \\
+  D4 Accounts & Account \\
+  D5 Categories & Category \\
+  D6 Records & Record \\
+  D7 Budgets & Budget \\
+\end{longtblr}
+
+% --- B.4 --------------------------------------------------------------------
+\begin{landscape}
+\subsection{Entity-Relationship Diagram}
+\label{app:erd}
+
+\textbf{Notation (Chen).} Rectangles are entities; diamonds are relationships; ellipses are attributes. A \textbf{\underline{bold, underlined}} ellipse is a key attribute; a \textbf{dashed} ellipse is a derived attribute. Edges between an entity and a relationship carry the cardinality (\code{1} or \code{N}); a \textbf{thick} edge means total participation (every instance of that entity must take part), while a thin edge means partial participation.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.70\textheight,keepaspectratio]{b4-erd.png}
+  \caption{Entity-relationship diagram in Chen's notation. \code{LoginAttempt} is identified by IP address and deliberately has no relationship to \code{User}, because failed logins are tracked per address (\reqid{REQ-AUTH-5}).}
+  \label{fig:erd}
+\end{figure}
+\end{landscape}
+
+\newpage
+\subsubsection*{Entity-Relationship Diagram (Crow's Foot Notation)}
+\label{app:erd-crowsfoot}
+
+\textbf{Notation (Crow's Foot).} Boxes represent entities with attribute types and key constraints (\code{PK} primary key, \code{FK} foreign key, \code{UK} unique key). Connector ends show cardinality and participation: a double bar (\code{||}) indicates mandatory one, a bar-and-circle (\code{|o}) indicates optional one, and a circle-and-crow's-foot (\code{o\{}) indicates zero or more.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.70\textheight,keepaspectratio]{b4-erd-crowsfoot.png}
+  \caption{Entity-relationship diagram in Crow's Foot notation, showing entity keys, foreign-key references, and optional/mandatory cardinalities.}
+  \label{fig:erd-crowsfoot}
+\end{figure}
+\newpage
+
+\begin{longtblr}[
+  caption={Entity-Relationship Cardinalities and Semantics},
+  label={tab:erd-rels}
+]{
+  width=\linewidth,
+  rowhead=1,
+  colspec={Q[l,wd=2.9cm,font=\bfseries] Q[l,wd=3.1cm] Q[c,wd=1.8cm] X[l]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  hline{2}={0.8pt,NetNavy},
+  row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+  row{even}={bg=NetTint},
+  cells={font=\small, valign=t},
+  rowsep=4pt,
+  colsep=6pt
+}
+  Relationship & Entities & Cardinality & Meaning and notes \\
+  Owns & User -- Account & 1 : N & A user owns up to 8 accounts (\reqid{REQ-ACC-5}); every account has exactly one owner. \\
+  Defines & User -- Category & 1 : N & Predefined categories are copied to each user at registration (\reqid{REQ-CAT-1}). \\
+  Holds & Account -- Record & 1 : N & Each record belongs to one account (the source account for a transfer). \\
+  Classifies & Category -- Record & 1 : N & Each record has one category (income or expense type). \\
+  Limits & Category -- Budget & 1 : 1 & At most one budget per expense category (\reqid{REQ-BGT-1}); a budget always belongs to a category. \\
+  Receives transfer & Account -- Record & 1 : N & Only transfer records reference a second, destination account (\reqid{REQ-REC-2}). \\
+  Requests & User -- ResetOtp & 1 : N & Each OTP belongs to the user who requested the reset (\reqid{REQ-AUTH-4}). \\
+\end{longtblr}
+
+\begin{srsnote}[title={Derived Attributes and Monetary Representation}]
+  \code{Account.current\_balance} follows \reqid{REQ-ACC-3}. \code{Budget.spent} and \code{Budget.status} follow \reqid{REQ-BGT-2} and \reqid{REQ-BGT-3} and are calculated from the month's records, not stored. All stored monetary attributes (\code{opening\_balance}, \code{amount}, \code{monthly\_amount}) are signed 64-bit integers in minor units (\reqid{REQ-REC-5}).
+\end{srsnote}
+
+% --- B.5 --------------------------------------------------------------------
+\newpage
+\subsection{Sequence Diagrams}
+\label{app:seq}
+
+\textbf{Notation.} These are black-box (system-level) diagrams: the actor and the system, plus the external email service where it takes part. They illustrate the stimulus/response sequences of Section~\ref{sec:features} without exposing internal design.
+
+\subsubsection*{SD-1 Log in (\reqid{UC-02}, \reqid{REQ-AUTH-5})}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\linewidth,height=0.58\textheight,keepaspectratio]{sd1-login.png}
+  \caption{SD-1: login with IP-based blocking.}
+  \label{fig:sd1}
+\end{figure}
+
+\subsubsection*{SD-2 Reset password with OTP (\reqid{UC-04}, \reqid{REQ-AUTH-4})}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth,height=0.52\textheight,keepaspectratio]{sd2-reset.png}
+  \caption{SD-2: password reset with a single-use OTP that expires after 20 minutes.}
+  \label{fig:sd2}
+\end{figure}
+
+\newpage
+\subsubsection*{SD-3 Add an expense and check the budget (\reqid{UC-07}, \reqid{UC-12}, \reqid{REQ-REC-5}, \reqid{REQ-BGT-3})}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth,height=0.58\textheight,keepaspectratio]{sd3-expense.png}
+  \caption{SD-3: adding an expense, including validation and the in-app budget alert.}
+  \label{fig:sd3}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+\newpage
+\section{Issues List}
+\label{app:issues}
+
+\begin{longtblr}[
+  caption={Open Specification Issues and TBDs},
+  label={tab:issues}
+]{
+  width=\linewidth,
+  rowhead=1,
+  colspec={Q[l,wd=1.2cm] X[l] Q[l,wd=2.6cm] Q[c,wd=1.5cm]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  hline{2}={0.8pt,NetNavy},
+  row{even}={bg=NetTint},
+  cells={font=\small, valign=t},
+  column{1}={font=\sffamily\bfseries\footnotesize, fg=NetNavy},
+  row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+  rowsep=4pt,
+  colsep=6pt
+}
+  ID & Issue & Owner & Status \\
+  I-1 & Exact chart styles and colors & {[UI lead]} & Open \\
+  I-2 & Confirm that no admin role is needed in 1.0 (course demo); if one is needed, define its permissions consistently with \reqid{BR-3} & {[Team]} & Open \\
+  I-3 & Select the email provider that delivers password-reset OTPs (affects \reqid{REQ-AUTH-4}) & {[Backend lead]} & Open \\
+  I-4 & Final UI styling rules and screen designs (separate UI specification) & {[UI lead]} & Open \\
+  I-5 & Choose the backend stack: Java with Spring Boot or Python 3.14 (PostgreSQL is fixed for both) & {[Team]} & Open \\
+  I-6 & Choose the PDF generation library (depends on \reqid{I-5}) & {[Backend lead]} & Open \\
+  I-7 & Confirm the in-scope feature subset with the instructor & {[Team]} & Open \\
+  I-8 & Produce the separate design document: class-level sequence diagrams and physical database schema (depends on \reqid{I-5}) & {[Team]} & Open \\
+  I-9 & Confirm that the IP block in \reqid{REQ-AUTH-5} is timed (15 minutes assumed) rather than permanent, and how a blocked address is released & {[Team]} & Open \\
+  I-10 & Confirm that the \reqid{REQ-REC-5} limit means the signed 64-bit integer maximum applied to amounts in minor units (assumed) & {[Team]} & Open \\
+  I-11 & Decide OTP length (6 digits assumed) and the maximum number of wrong OTP entries & {[Team]} & Open \\
+  I-12 & Choose the application time zone that defines calendar-month boundaries (\reqid{REQ-BGT-2}) & {[Backend lead]} & Open \\
+\end{longtblr}
+
+% ----------------------------------------------------------------------------
+\newpage
+\section*{Document Sign-Off \& Stakeholder Acceptance}
+\addcontentsline{toc}{section}{Document Sign-Off \& Stakeholder Acceptance}
+\markboth{Document Sign-Off \& Acceptance}{Document Sign-Off \& Acceptance}
+
+The undersigned stakeholders, business analysts, and engineering representatives have reviewed and agreed upon this Software Requirements Specification for \textbf{Netleft} (Release 1.0). Approval confirms that the functional scope, nonfunctional parameters, and baseline assumptions accurately reflect the mutually negotiated project deliverables.
+
+\vspace{0.8cm}
+
+{\sffamily\bfseries\large\color{NetNavy} Lead Requirements Engineering \& Business Analysis Team}\par
+\vspace{0.2cm}
+{\color{NetBorder}\rule{\linewidth}{0.6pt}}\par
+\vspace{0.5cm}
+
+\noindent
+\begin{minipage}[t]{0.31\textwidth}
+  \centering
+  {\small\sffamily\bfseries Mostafa Ahmed}\\[2pt]
+  {\footnotesize\sffamily\color{NetSlate} Lead Business Analyst\\ID: 320240015}
+  
+  \vspace{1.3cm}
+  {\color{NetSlate}\rule{0.9\linewidth}{0.5pt}}\\[3pt]
+  {\scriptsize\sffamily\color{NetSlate} Signature / Fingerprint \& Date}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.31\textwidth}
+  \centering
+  {\small\sffamily\bfseries Abdulrahman Salem}\\[2pt]
+  {\footnotesize\sffamily\color{NetSlate} Requirements Architect\\ID: 320240133}
+  
+  \vspace{1.3cm}
+  {\color{NetSlate}\rule{0.9\linewidth}{0.5pt}}\\[3pt]
+  {\scriptsize\sffamily\color{NetSlate} Signature / Fingerprint \& Date}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.31\textwidth}
+  \centering
+  {\small\sffamily\bfseries Karim Hassan}\\[2pt]
+  {\footnotesize\sffamily\color{NetSlate} Systems Analyst\\ID: 320240020}
+  
+  \vspace{1.3cm}
+  {\color{NetSlate}\rule{0.9\linewidth}{0.5pt}}\\[3pt]
+  {\scriptsize\sffamily\color{NetSlate} Signature / Fingerprint \& Date}
+\end{minipage}
+
+\vspace{0.9cm}
+
+{\sffamily\bfseries\large\color{NetNavy} Academic \& Project Review Stakeholder}\par
+\vspace{0.2cm}
+{\color{NetBorder}\rule{\linewidth}{0.6pt}}\par
+\vspace{0.5cm}
+
+\noindent
+\begin{minipage}[t]{0.52\textwidth}
+  {\small\sffamily\bfseries Course Instructor / Project Sponsor}\\[2pt]
+  {\footnotesize\sffamily\color{NetSlate} Department of Computer Science \& Information Technology\\Egypt-Japan University of Science and Technology (E-JUST)}
+  
+  \vspace{1.4cm}
+  {\color{NetSlate}\rule{0.88\linewidth}{0.5pt}}\\[3pt]
+  {\scriptsize\sffamily\color{NetSlate} Formal Approval Signature \& Date}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.42\textwidth}
+  \centering
+  \begin{tcolorbox}[
+    enhanced,
+    colback=NetTint,
+    colframe=NetBorder,
+    boxrule=0.6pt,
+    arc=2pt,
+    width=4.4cm,
+    height=2.8cm,
+    valign=center,
+    halign=center
+  ]
+    {\tiny\sffamily\color{NetSlate} OFFICIAL SEAL / BIOMETRIC\\FINGERPRINT VERIFICATION}
+  \end{tcolorbox}
+\end{minipage}
+
+\vfill
+\begin{srsnote}[title={Negotiation \& Sign-off Notice}]
+  Any prospective deviations, scope expansions, or modifications to in-scope items stipulated in Section~\ref{sec:scope} after this sign-off stage shall undergo formal Change Request (CR) assessment and bilateral committee consensus.
+\end{srsnote}
+
+\end{document}

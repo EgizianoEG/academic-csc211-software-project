@@ -1,0 +1,48 @@
+flowchart LR
+    V("Visitor"):::actor
+    U("Registered User"):::actor
+    M("Email Service"):::sysactor
+
+    subgraph SYS["Netleft"]
+        direction TB
+        UC01(["UC-01 Register"])
+        UC02(["UC-02 Log in"])
+        UC03(["UC-03 Log out"])
+        UC04(["UC-04 Reset password with OTP"])
+        UC05(["UC-05 Delete account"])
+        UC06(["UC-06 Manage accounts"])
+        UC07(["UC-07 Manage records"])
+        UC08(["UC-08 Record a transfer"])
+        UC09(["UC-09 Filter and search records"])
+        UC10(["UC-10 Manage categories"])
+        UC11(["UC-11 Manage budgets"])
+        UC12(["UC-12 View budget status"])
+        UC13(["UC-13 View dashboard"])
+        UC14(["UC-14 View reports"])
+        UC15(["UC-15 Export data"])
+    end
+
+    V --- UC01
+    V --- UC02
+    V --- UC04
+    M --- UC04
+
+    U --- UC03
+    U --- UC05
+    U --- UC06
+    U --- UC07
+    U --- UC10
+    U --- UC11
+    U --- UC12
+    U --- UC13
+    U --- UC14
+    U --- UC15
+
+    UC01 -.->|"«include»"| UC02
+    UC08 -.->|"«extend»"| UC07
+    UC09 -.->|"«extend»"| UC07
+    UC13 -.->|"«include»"| UC12
+    UC15 -.->|"«include»"| UC09
+
+    classDef actor fill:#e2e8f0,stroke:#1e3a5f,stroke-width:2px,color:#111827;
+    classDef sysactor fill:#f8fafc,stroke:#1e3a5f,stroke-width:2px,stroke-dasharray:5 3,color:#111827;

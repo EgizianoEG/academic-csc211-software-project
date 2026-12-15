@@ -1,0 +1,16 @@
+sequenceDiagram
+    actor U as Registered User
+    participant N as Netleft
+
+    U->>N: Submit expense with date, amount, account, category and note
+    alt Input invalid (amount not positive, more than 2 decimals, beyond 64-bit limit, bad date)
+        N-->>U: Field-level error messages, form contents kept
+    else Input valid
+        N->>N: Store record and update account balance
+        N->>N: Recalculate budget status for the category
+        alt Budget is now Warning or Overspent
+            N-->>U: Confirmation and in-app budget alert
+        else Budget is OK or no budget exists
+            N-->>U: Confirmation with updated record list and balance
+        end
+    end

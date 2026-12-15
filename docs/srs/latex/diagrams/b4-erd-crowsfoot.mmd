@@ -1,0 +1,67 @@
+erDiagram
+    User ||--o{ Account : "owns"
+    User ||--o{ Category : "defines"
+    User ||--o{ ResetOtp : "requests"
+    Account ||--o{ Record : "holds"
+    Account |o--o{ Record : "receives transfer"
+    Category ||--o{ Record : "classifies"
+    Category ||--o| Budget : "limits"
+
+    User {
+        bigint user_id PK
+        varchar email UK
+        varchar password_hash
+        char_3 currency
+    }
+
+    Account {
+        bigint account_id PK
+        bigint user_id FK
+        varchar_50 name
+        varchar type
+        bigint opening_balance
+        boolean is_archived
+        bigint current_balance "derived"
+    }
+
+    Category {
+        bigint category_id PK
+        bigint user_id FK
+        varchar name
+        varchar kind
+        boolean is_predefined
+    }
+
+    Record {
+        bigint record_id PK
+        bigint account_id FK
+        bigint category_id FK
+        bigint dest_account_id FK "transfers only"
+        varchar kind
+        date date
+        bigint amount
+        varchar_255 note
+    }
+
+    Budget {
+        bigint budget_id PK
+        bigint category_id FK,UK
+        bigint monthly_amount
+        bigint spent "derived"
+        varchar status "derived"
+    }
+
+    ResetOtp {
+        bigint otp_id PK
+        bigint user_id FK
+        varchar code_hash
+        timestamp issued_at
+        timestamp expires_at
+        boolean is_used
+    }
+
+    LoginAttempt {
+        inet ip_address PK
+        int failed_count
+        timestamp blocked_until
+    }

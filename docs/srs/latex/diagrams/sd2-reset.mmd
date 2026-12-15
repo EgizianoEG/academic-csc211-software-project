@@ -1,0 +1,16 @@
+sequenceDiagram
+    actor U as Visitor
+    participant N as Netleft
+    participant E as Email Service
+
+    U->>N: Request password reset for an email address
+    N->>E: Send 6-digit OTP to the registered address
+    E-->>U: Email containing the OTP
+    N-->>U: Prompt for OTP and new password
+    U->>N: Submit OTP and new password
+    alt OTP valid and issued within the last 20 minutes
+        N-->>U: Password changed, redirect to login
+        Note over N: OTP is now used and<br/>cannot be reused
+    else OTP wrong, already used or expired
+        N-->>U: Error message, offer to request a new OTP
+    end

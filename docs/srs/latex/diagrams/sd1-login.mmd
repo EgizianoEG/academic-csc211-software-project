@@ -1,0 +1,17 @@
+sequenceDiagram
+    actor U as Visitor
+    participant N as Netleft
+
+    U->>N: Submit email and password
+    alt Source IP address is blocked
+        N-->>U: Reject login, blocked for 15 minutes
+    else Credentials valid
+        N-->>U: Create session and show dashboard
+        Note over N: Successful login resets the<br/>failure count for this IP
+    else Credentials invalid
+        N->>N: Increase failed-attempt count for this IP
+        N-->>U: Generic error, email or password incorrect
+        opt Fifth consecutive failure from this IP
+            N-->>U: Further logins from this IP are rejected for 15 minutes
+        end
+    end

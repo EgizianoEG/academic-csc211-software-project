@@ -1,0 +1,73 @@
+%%{init: {"flowchart": {"defaultRenderer": "elk", "nodeSpacing": 44, "rankSpacing": 68}}}%%
+flowchart TB
+    USER["&nbsp;&nbsp;User&nbsp;&nbsp;"]:::ext
+    MAIL["&nbsp;Email Service&nbsp;"]:::ext
+
+    P1(("&nbsp;&nbsp;1.0&nbsp;&nbsp;<br/>&nbsp;Authenticate&nbsp;<br/>&nbsp;Users&nbsp;")):::proc
+    P2(("&nbsp;&nbsp;2.0&nbsp;&nbsp;<br/>&nbsp;&nbsp;Manage&nbsp;&nbsp;<br/>&nbsp;Accounts&nbsp;")):::proc
+    P3(("&nbsp;&nbsp;3.0&nbsp;&nbsp;<br/>&nbsp;&nbsp;Manage&nbsp;&nbsp;<br/>&nbsp;Records&nbsp;")):::proc
+    P4(("&nbsp;&nbsp;4.0&nbsp;&nbsp;<br/>&nbsp;&nbsp;Manage&nbsp;&nbsp;<br/>&nbsp;Categories&nbsp;")):::proc
+    P5(("&nbsp;&nbsp;5.0&nbsp;&nbsp;<br/>&nbsp;&nbsp;Manage&nbsp;&nbsp;<br/>&nbsp;Budgets&nbsp;")):::proc
+    P6(("&nbsp;&nbsp;6.0&nbsp;&nbsp;<br/>Produce Dashboard<br/>and Reports")):::proc
+    P7(("&nbsp;&nbsp;7.0&nbsp;&nbsp;<br/>&nbsp;&nbsp;Export&nbsp;&nbsp;<br/>&nbsp;&nbsp;Data&nbsp;&nbsp;")):::proc
+
+    D1[("D1 Users")]:::store
+    D2[("D2 Login Attempts")]:::store
+    D3[("D3 Reset OTPs")]:::store
+    D4[("D4 Accounts")]:::store
+    D5[("D5 Categories")]:::store
+    D6[("D6 Records")]:::store
+    D7[("D7 Budgets")]:::store
+
+    %% 1.0 Authenticate Users
+    USER -->|"registration data, credentials,<br/>reset request, OTP, new password"| P1
+    P1 -->|"session, login result, errors"| USER
+    P1 <-->|"user data"| D1
+    P1 <-->|"failed-attempt count per IP"| D2
+    P1 <-->|"OTP and expiry"| D3
+    P1 -->|"OTP email request"| MAIL
+    P1 -->|"default categories"| D5
+
+    %% 2.0 Manage Accounts
+    USER -->|"account data"| P2
+    P2 -->|"account list, balances"| USER
+    P2 <-->|"account data"| D4
+    D6 -->|"record totals"| P2
+
+    %% 3.0 Manage Records
+    USER -->|"record data, filters"| P3
+    P3 -->|"record list, validation errors"| USER
+    P3 <-->|"record data"| D6
+    D4 -->|"account list"| P3
+    D5 -->|"category list"| P3
+    P3 -->|"saved expense"| P5
+
+    %% 4.0 Manage Categories
+    USER -->|"category data,<br/>reassignment choice"| P4
+    P4 -->|"category list"| USER
+    P4 <-->|"category data"| D5
+    P4 -->|"reassigned records"| D6
+
+    %% 5.0 Manage Budgets
+    USER -->|"budget data"| P5
+    P5 -->|"budget list, status, alerts"| USER
+    P5 <-->|"budget data"| D7
+    D6 -->|"monthly expense totals"| P5
+
+    %% 6.0 Produce Dashboard and Reports
+    USER -->|"period, account filter"| P6
+    P6 -->|"dashboard, charts, reports"| USER
+    D4 -->|"accounts"| P6
+    D5 -->|"categories"| P6
+    D6 -->|"records"| P6
+    D7 -->|"budgets"| P6
+
+    %% 7.0 Export Data
+    USER -->|"export request"| P7
+    P7 -->|"CSV or PDF file"| USER
+    D6 -->|"records"| P7
+    P6 -->|"report data"| P7
+
+    classDef ext fill:#e2e8f0,stroke:#1e3a5f,stroke-width:2.5px,color:#111827;
+    classDef proc fill:#eef3f8,stroke:#1e3a5f,stroke-width:2px,color:#111827;
+    classDef store fill:#ffffff,stroke:#475569,stroke-width:1.8px,stroke-dasharray:5 3,color:#111827;

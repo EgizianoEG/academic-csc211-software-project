@@ -1,0 +1,12 @@
+flowchart LR
+    USER["User<br/>(Visitor or Registered User)"]:::ext
+    MAIL["Email Service<br/>(SMTP)"]:::ext
+    P0(("&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;Netleft&nbsp;&nbsp;<br/>&nbsp;System&nbsp;")):::proc
+
+    USER -->|"registration data, credentials,<br/>password-reset request, OTP and new password,<br/>account, record, category and budget data,<br/>filters, report and export requests"| P0
+    P0 -->|"pages and confirmations, balances,<br/>record lists, budget status and alerts,<br/>dashboard and charts, CSV and PDF files,<br/>validation errors"| USER
+    P0 -->|"OTP email request<br/>(address, OTP)"| MAIL
+    MAIL -->|"delivery status"| P0
+
+    classDef ext fill:#eef3f8,stroke:#1e3a5f,stroke-width:2px,color:#111827;
+    classDef proc fill:#e2e8f0,stroke:#1e3a5f,stroke-width:3px,color:#111827;

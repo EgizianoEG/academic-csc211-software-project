@@ -1,0 +1,139 @@
+% Standardized UML 2.5 Use Case Diagram for Netleft
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  font=\sffamily,
+  usecase/.style={
+    ellipse,
+    draw=NetNavy,
+    line width=0.9pt,
+    fill=NetTint,
+    text=NetDark,
+    font=\sffamily\footnotesize,
+    align=center,
+    minimum width=4.2cm,
+    minimum height=0.76cm,
+    inner sep=1.5pt
+  },
+  sysactor/.style={
+    rectangle,
+    draw=NetNavy,
+    line width=1.0pt,
+    fill=white,
+    text=NetDark,
+    font=\sffamily\footnotesize,
+    align=center,
+    minimum width=2.45cm,
+    minimum height=1.05cm,
+    inner sep=5pt
+  },
+  assoc/.style={
+    draw=NetNavy,
+    line width=0.8pt
+  },
+  dep/.style={
+    draw=NetSlate,
+    line width=0.8pt,
+    dashed,
+    -{Straight Barb[length=5.5pt,width=4.5pt]}
+  },
+  deplabel/.style={
+    font=\sffamily\scriptsize\itshape,
+    text=NetDark,
+    fill=white,
+    inner sep=1.5pt
+  }
+]
+
+% Helper macro for a standard UML stick-figure actor
+% #1 = node name prefix, #2 = x, #3 = y (center of torso), #4 = label text
+\newcommand{\umlactor}[4]{%
+  \begin{scope}[shift={(#2,#3)}]
+    % Invisible anchor box for clean association endpoints
+    \node[minimum width=1.1cm, minimum height=1.45cm, inner sep=0pt] (#1) at (0,0) {};
+    % Head
+    \draw[NetNavy, line width=1.05pt, fill=white] (0,0.48) circle (0.19);
+    % Torso
+    \draw[NetNavy, line width=1.05pt] (0,0.29) -- (0,-0.20);
+    % Arms
+    \draw[NetNavy, line width=1.05pt] (-0.32,0.10) -- (0.32,0.10);
+    % Legs
+    \draw[NetNavy, line width=1.05pt] (0,-0.20) -- (-0.26,-0.62);
+    \draw[NetNavy, line width=1.05pt] (0,-0.20) -- (0.26,-0.62);
+    % Actor name below stick figure
+    \node[font=\sffamily\footnotesize\bfseries, text=NetDark, align=center, anchor=north]
+      (#1-label) at (0,-0.68) {#4};
+  \end{scope}
+}
+
+% --- System Boundary --------------------------------------------------------
+\draw[NetNavy, line width=1.1pt, fill=white]
+  (1.30,-4.70) rectangle (13.30,10.75);
+\node[font=\sffamily\normalsize\bfseries, text=NetNavy, anchor=north]
+  at (7.30,10.58) {Netleft};
+
+% --- Primary Actors (Left) --------------------------------------------------
+\umlactor{Visitor}{-0.40}{8.50}{Visitor}
+\umlactor{RegUser}{-0.40}{1.15}{Registered\\User}
+
+% --- Secondary External-System Actor (Right) --------------------------------
+\node[sysactor] (EmailSvc) at (15.10,7.15)
+  {{\scriptsize\color{NetSlate}\guillemotleft actor\guillemotright}\\[2pt]\textbf{Email Service}};
+
+% --- Use Cases: Visitor / Auth Group ----------------------------------------
+\node[usecase] (UC01) at (4.35, 9.75) {UC-01 Register};
+\node[usecase] (UC02) at (4.35, 8.45) {UC-02 Log in};
+\node[usecase] (UC04) at (4.35, 7.15) {UC-04 Reset password\\with OTP};
+
+% --- Use Cases: Registered User (Left Column) -------------------------------
+\node[usecase] (UC03) at (4.35, 5.75) {UC-03 Log out};
+\node[usecase] (UC05) at (4.35, 4.72) {UC-05 Delete account};
+\node[usecase] (UC06) at (4.35, 3.69) {UC-06 Manage accounts};
+\node[usecase] (UC10) at (4.35, 2.66) {UC-10 Manage categories};
+\node[usecase] (UC11) at (4.35, 1.63) {UC-11 Manage budgets};
+\node[usecase] (UC12) at (4.35, 0.60) {UC-12 View budget status};
+\node[usecase] (UC13) at (4.35,-0.75) {UC-13 View dashboard};
+\node[usecase] (UC14) at (4.35,-1.80) {UC-14 View reports};
+\node[usecase] (UC07) at (4.35,-2.85) {UC-07 Manage records};
+\node[usecase] (UC15) at (4.35,-4.05) {UC-15 Export data};
+
+% --- Use Cases: Extensions / Included (Right Column) ------------------------
+\node[usecase] (UC08) at (10.55,-2.10) {UC-08 Record a transfer};
+\node[usecase] (UC09) at (10.55,-3.85) {UC-09 Filter and\\search records};
+
+% --- Associations: Visitor --------------------------------------------------
+\draw[assoc] (Visitor.east) -- (UC01.west);
+\draw[assoc] (Visitor.east) -- (UC02.west);
+\draw[assoc] (Visitor.east) -- (UC04.west);
+
+% --- Association: Email Service (Secondary Actor) ---------------------------
+\draw[assoc] (UC04.east) -- (EmailSvc.west);
+
+% --- Associations: Registered User ------------------------------------------
+\draw[assoc] (RegUser.east) -- (UC03.west);
+\draw[assoc] (RegUser.east) -- (UC05.west);
+\draw[assoc] (RegUser.east) -- (UC06.west);
+\draw[assoc] (RegUser.east) -- (UC10.west);
+\draw[assoc] (RegUser.east) -- (UC11.west);
+\draw[assoc] (RegUser.east) -- (UC12.west);
+\draw[assoc] (RegUser.east) -- (UC13.west);
+\draw[assoc] (RegUser.east) -- (UC14.west);
+\draw[assoc] (RegUser.east) -- (UC07.west);
+\draw[assoc] (RegUser.east) -- (UC15.west);
+
+% --- <<include>> and <<extend>> Dependencies --------------------------------
+\draw[dep] (UC01.south) -- (UC02.north)
+  node[deplabel, midway, right=3pt] {\guillemotleft include\guillemotright};
+
+\draw[dep] (UC13.north) -- (UC12.south)
+  node[deplabel, midway, right=3pt] {\guillemotleft include\guillemotright};
+
+\draw[dep] (UC08.west) -- (UC07.east)
+  node[deplabel, midway, above=2pt, sloped] {\guillemotleft extend\guillemotright};
+
+\draw[dep] (UC09.west) -- (UC07.south east)
+  node[deplabel, midway, above=2pt, sloped] {\guillemotleft extend\guillemotright};
+
+\draw[dep] (UC15.east) -- (UC09.south west)
+  node[deplabel, midway, below=2pt, sloped] {\guillemotleft include\guillemotright};
+
+\end{tikzpicture}
