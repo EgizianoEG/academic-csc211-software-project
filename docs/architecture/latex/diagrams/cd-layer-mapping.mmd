@@ -1,0 +1,31 @@
+classDiagram
+    direction TB
+    class RecordController {
+        +list(request: HttpRequest) HttpResponse
+        +create(request: HttpRequest) HttpResponse
+        +update(request: HttpRequest) HttpResponse
+        +delete(request: HttpRequest) HttpResponse
+    }
+    class RecordService {
+        +create(userId: UUID, recordData: RecordInput) RecordResult
+        +update(userId: UUID, recordId: UUID, changes: RecordInput) RecordResult
+        +delete(userId: UUID, recordId: UUID) void
+        +list(userId: UUID, filters: RecordFilter) RecordPage
+    }
+    class RecordRepository {
+        +findByFilter(userId: UUID, filters: RecordFilter) Record[*]
+        +findById(userId: UUID, recordId: UUID) Record
+        +save(record: Record) Record
+        +delete(userId: UUID, recordId: UUID) void
+    }
+    class Record
+    class AccountRepository
+    class CategoryRepository
+    class BudgetService
+    RecordController ..> RecordService
+    RecordService ..> RecordRepository
+    RecordService ..> AccountRepository
+    RecordService ..> CategoryRepository
+    RecordService ..> BudgetService
+    RecordService ..> Record
+    RecordRepository ..> Record : maps

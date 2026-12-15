@@ -1,0 +1,326 @@
+% !TEX program = lualatex
+% ============================================================================
+% Netleft: UML Class Diagrams
+% Styled to match Netleft SRS (v1.0) and OIs_Dec_15.tex
+% Compilable with LuaLaTeX (recommended), XeLaTeX, or pdfLaTeX.
+% ============================================================================
+\documentclass[11pt,a4paper,oneside]{article}
+
+% --- Engine & Font Setup ----------------------------------------------------
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \usepackage[scaled=0.92]{helvet}
+  \usepackage{inconsolata}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Latin Modern Roman}
+  \setsansfont{Latin Modern Sans}
+  \setmonofont{Latin Modern Mono}[Scale=0.9]
+\fi
+
+% --- Core Layout & Typography -----------------------------------------------
+\usepackage[
+  a4paper,
+  top=2.4cm,
+  bottom=2.3cm,
+  left=2.2cm,
+  right=2.2cm,
+  headheight=24pt,
+  headsep=14pt,
+  footskip=22pt
+]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.12}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% --- Colors (Consistent with Netleft SRS Palette) ---------------------------
+\usepackage[dvipsnames,table]{xcolor}
+\definecolor{NetNavy}{HTML}{1E3A5F}
+\definecolor{NetSlate}{HTML}{475569}
+\definecolor{NetDark}{HTML}{111827}
+\definecolor{NetTint}{HTML}{F4F7FA}
+\definecolor{NetBorder}{HTML}{CBD5E1}
+
+% --- Tables, Lists & Figures ------------------------------------------------
+\usepackage{tabularray}
+\UseTblrLibrary{booktabs,varwidth}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.5em, itemsep=2.5pt, topsep=3pt}
+\setlist[enumerate]{leftmargin=1.8em, itemsep=2.5pt, topsep=3pt}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage[
+  font=small,
+  labelfont={bf,color=NetNavy},
+  textfont={it,color=NetDark},
+  skip=8pt
+]{caption}
+
+% --- Section Headings -------------------------------------------------------
+\usepackage{titlesec}
+\titleformat{\section}
+  {\large\bfseries\sffamily\color{NetNavy}}
+  {\thesection.}{0.6em}{}
+  [\vspace{2pt}\color{NetNavy}\titlerule]
+\titlespacing*{\section}{0pt}{14pt}{7pt}
+
+\titleformat{\subsection}
+  {\normalsize\bfseries\sffamily\color{NetDark}}
+  {\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{11pt}{4pt}
+
+% --- Headers & Footers ------------------------------------------------------
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{NetSlate}\textbf{Netleft}: UML Class Diagrams}
+\fancyhead[R]{\small\sffamily\color{NetSlate}\nouppercase{\leftmark}}
+\fancyfoot[L]{\small\sffamily\color{NetSlate}Version 1.0 (Design deliverable)}
+\fancyfoot[R]{\small\sffamily\color{NetSlate}Page \thepage\ of \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{NetBorder}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{NetBorder}\leaders\hrule height \footrulewidth\hfill}}
+
+% --- Hyperlinks & PDF Metadata ----------------------------------------------
+\usepackage[hidelinks,plainpages=false,pdfpagelabels]{hyperref}
+\hypersetup{
+  pdftitle={Netleft: UML Class Diagrams (v1.0)},
+  pdfauthor={Netleft Team},
+  pdfsubject={UML Class Diagrams},
+  pdfkeywords={Netleft, UML, Class Diagrams, Object-Oriented Design, CSC211},
+  colorlinks=true,
+  linkcolor=NetNavy,
+  urlcolor=NetNavy,
+  citecolor=NetNavy,
+  bookmarksopen=true,
+  bookmarksnumbered=true
+}
+\usepackage{bookmark}
+
+% --- Custom Helpers ---------------------------------------------------------
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\reqid}[1]{\textsf{\textbf{\color{NetNavy}#1}}}
+
+\DefTblrTemplate{contfoot-text}{default}{\footnotesize\itshape\color{NetSlate}Continued on next page}
+\DefTblrTemplate{conthead-text}{default}{\footnotesize\itshape\color{NetSlate}(Continued)}
+
+% ============================================================================
+\begin{document}
+
+% --- Document Header Block --------------------------------------------------
+{\sffamily
+  {\LARGE\bfseries\color{NetNavy} Netleft: UML Class Diagrams}\\[4pt]
+  {\color{NetSlate}\normalsize Personal Finance and Expense Tracker (CSC211 Software Project)}
+}
+\vspace{8pt}
+
+\begin{tblr}{
+  width=\linewidth,
+  colspec={Q[l,wd=3.2cm] X[l]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  column{1}={font=\sffamily\bfseries\small, fg=NetNavy, bg=NetTint},
+  column{2}={font=\small, fg=NetDark},
+  rowsep=4pt,
+  colsep=8pt
+}
+  Project & Netleft (Personal Finance and Expense Tracker, CSC211) \\
+  Version & 1.0 (Design deliverable) \\
+  Date & 16 December 2026 \\
+  Prepared by & {%
+    \begin{tabular}[t]{@{}l@{\hspace{2em}}l@{}}
+      Mostafa Ahmed     & {\color{NetSlate}320240015} \\
+      Karim Hassan      & {\color{NetSlate}320240020} \\
+      Abdulrahman Salem & {\color{NetSlate}320240133} \\
+    \end{tabular}%
+  } \\
+  References & Netleft SRS v1.0 (Section 3, Business Rules and Appendix B.4); \textit{Netleft: System Architecture}; SRS Open Issues and Gap Discoveries (15 December 2026) \\
+\end{tblr}
+
+\vspace{4pt}
+
+% --- Section 1 --------------------------------------------------------------
+\section{Design Overview}
+
+These diagrams show the main classes, responsibilities, and relationships. The domain model covers Netleft's financial concepts and authentication data, application services handle multi-object operations, and controllers, repositories, and technical services support the layered structure.
+
+\textbf{UML notation:} \code{+} indicates a public member and \code{-} a private member. Attributes follow \code{name: Type}, operations follow \code{name(param: Type): ReturnType}, and static operations are underlined. A filled diamond marks composition (exclusive ownership and a dependent lifecycle), a plain or open-arrowed line marks association, and a dashed arrow marks dependency. Multiplicities show how many objects can participate in a relationship.
+
+Data types and method signatures reflect the design rather than exact JavaScript or database types. Association lines represent object links, so foreign key fields are omitted from the domain classes.
+
+% --- Section 2 --------------------------------------------------------------
+\needspace{0.65\textheight}
+\section{Financial Domain Class Diagram}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{cd-financial-domain.png}
+  \caption{Financial domain classes and relationships.}
+  \label{fig:cd-financial-domain}
+\end{figure}
+
+\subsection{Value Types}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{cd-value-types.png}
+  \caption{Monetary value object and domain enumerations.}
+  \label{fig:cd-value-types}
+\end{figure}
+
+\code{Money} represents an exact amount in minor currency units using \code{BigInt}. It checks the signed 64-bit range when creating a stored amount or producing a balance or monetary total. All financial data belonging to a user uses that user's currency (\reqid{BR-4}). The enumerations restrict the allowed values for those attributes.
+
+\subsection{Relationships and Design Decisions}
+
+\begin{longtblr}[
+  label=none,
+  entry=none
+]{
+  width=\linewidth,
+  rowhead=1,
+  colspec={Q[l,wd=4.0cm] X[l]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  hline{2}={0.8pt,NetNavy},
+  row{even}={bg=NetTint},
+  cells={font=\small, valign=t},
+  column{1}={font=\sffamily\bfseries\small, fg=NetNavy},
+  row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+  rowsep=4.5pt,
+  colsep=7pt
+}
+  Relationship & Meaning and justification \\
+  User to Account (composition) & Each financial account belongs to one user. A user can own zero to eight accounts, and accounts are removed when the user is deleted. (\reqid{REQ-ACC-5}, \reqid{REQ-AUTH-7}) \\
+  User to Category (composition) & Each category belongs to one user. Default categories are copied at registration, and the protected Other category ensures at least one category remains. (\reqid{REQ-CAT-1}, \reqid{REQ-CAT-4}, \reqid{BR-1}) \\
+  Account to Record (composition) & Each record has one primary account, which can have many records. The primary account owns the record. Transfer lifecycle rules are still open; see Section~6. (\reqid{REQ-ACC-4}) \\
+  Record to destination Account (association) & Only transfers have a second account. It is a reference rather than a second owner. Both accounts must be different and belong to the same user. (\reqid{REQ-REC-2}, \reqid{BR-2}) \\
+  Category to Record (association) & A category classifies zero or more records. Records survive category deletion through reassignment, so they are not owned by the category. Income and expenses require one matching category; transfers have none (working assumption). (\reqid{REQ-REC-1} to \reqid{2}, \reqid{REQ-CAT-3}) \\
+  Category to Budget (association) & Each budget refers to one expense category, with at most one budget per category. Using an association avoids assuming that deleting a category automatically deletes its budget. The deletion policy is open. (\reqid{REQ-BGT-1}) \\
+\end{longtblr}
+
+\subsection{Main Business Rules}
+
+\begin{itemize}
+  \item A single \code{Record} class uses \code{RecordType} to distinguish income, expenses, and transfers. No inheritance hierarchy is needed because all three types share most attributes and operations.
+  \item All record amounts are positive and valid monetary values; a note is optional and at most 255 characters. Under the current assumption, a transfer requires a destination and has no category, while income and expenses require a category and have no destination.
+  \item Account balance equals opening balance plus income and incoming transfers, minus expenses and outgoing transfers. Upcoming records do not affect balances until their date arrives. A transfer never changes total net worth or counts as income or expense.
+  \item Budgets apply to expense categories for the current calendar month, excluding transfers and income. Spent, remaining, and status are calculated from records rather than stored. Status is OK below 90\%, Warning from 90\% to below 100\%, and Overspent at 100\% or more. Exact amount comparisons determine status thresholds; percentages are for display.
+  \item Only the owner can access their financial data. Names are unique per user for accounts and per user and type for categories. Predefined Other cannot be deleted.
+\end{itemize}
+
+% --- Section 3 --------------------------------------------------------------
+\needspace{0.50\textheight}
+\section{Authentication Class Diagram}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth,height=0.52\textheight,keepaspectratio]{cd-authentication.png}
+  \caption{Authentication and session-tracking classes.}
+  \label{fig:cd-authentication}
+\end{figure}
+
+\code{User} is the same class shown in Section~2, not a separate authentication user type. Passwords are stored as salted hashes. Reset OTPs are six-digit, single-use codes valid for 20 minutes, and sessions expire after 30 minutes of inactivity or on logout. \code{LoginAttempt} has no association with \code{User} because blocking is based on IP address regardless of the email entered. Five consecutive failed login attempts trigger a 15-minute block, and a successful login resets the count (\reqid{REQ-AUTH-3} to \reqid{6}).
+
+Deleting a registered user, after password confirmation, removes their active financial and authentication data, including sessions and OTPs. The SRS requires permanent erasure within 30 days; retained backups must also respect that deadline. This is different from deleting a financial \code{Account}.
+
+% --- Section 4 --------------------------------------------------------------
+\section{Application Service Class Diagram}
+
+Application services handle operations that span multiple domain objects, permission checks, or database transactions. The operations below cover the main use cases; all user-data operations take the authenticated user's ID. List, report, and export operations accept filters and pagination settings where specified in the SRS.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{cd-application-services.png}
+  \caption{Application service classes and inter-service dependencies.}
+  \label{fig:cd-application-services}
+\end{figure}
+
+For an expense create or edit, \code{RecordService} compares affected budget statuses before and after saving the record within the same transaction, returning an alert only when a budget moves to Warning or Overspent. Record edits and deletions account for both the old and new effects on balances. Account deletion and category reassignment are also transactional; unresolved transfer and budget deletion rules are listed in Section~6.
+
+% --- Section 5 --------------------------------------------------------------
+\needspace{0.50\textheight}
+\section{Supporting Classes and Layer Mapping}
+
+Controllers, repositories, and technical services follow the same pattern across all features. The record module below illustrates this layout, and the table lists the matching classes for the other features.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth,height=0.52\textheight,keepaspectratio]{cd-layer-mapping.png}
+  \caption{Layer mapping example for the record module.}
+  \label{fig:cd-layer-mapping}
+\end{figure}
+
+The classes shown above are the same classes named in the other diagrams.
+
+\begin{longtblr}[
+  label=none,
+  entry=none
+]{
+  width=\linewidth,
+  rowhead=1,
+  colspec={Q[l,wd=2.8cm] Q[l,wd=3.1cm] Q[l,wd=2.8cm] X[l]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  hline{2}={0.8pt,NetNavy},
+  row{even}={bg=NetTint},
+  cells={font=\small, valign=t},
+  column{1}={font=\sffamily\bfseries\footnotesize, fg=NetNavy},
+  column{2-4}={font=\ttfamily\footnotesize},
+  row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+  rowsep=4.5pt,
+  colsep=6pt
+}
+  Feature & Controller & Service & Repositories or technical services used \\
+  Authentication (3.1) & AuthController & AuthService & UserRepository, ResetOtpRepository, LoginAttemptRepository, SessionStore, PasswordHasher, EmailService, CategoryService \\
+  Accounts (3.2) & AccountController & AccountService & AccountRepository, RecordRepository \\
+  Records (3.3) & RecordController & RecordService & RecordRepository, AccountRepository, CategoryRepository, BudgetService \\
+  Categories (3.4) & CategoryController & CategoryService & CategoryRepository, RecordRepository, BudgetRepository \\
+  Budgets (3.5) & BudgetController & BudgetService & BudgetRepository, CategoryRepository, RecordRepository \\
+  Reports (3.6) & ReportController & ReportService & AccountRepository, RecordRepository, CategoryRepository, BudgetRepository \\
+  Export (3.7) & ExportController & ExportService & RecordRepository, ReportService, CsvExporter, PdfExporter \\
+\end{longtblr}
+
+Each controller handles HTTP input and output and delegates to its service. Repositories run ownership-scoped reads and writes against PostgreSQL, including lookups by user and resource ID, filtered record queries, inserts/updates, and permitted deletes. A shared database transaction manager coordinates changes across repositories. Middleware handles authenticated sessions, rate limits, CSRF checks, and standard API errors. These classes belong to the presentation or data/infrastructure layers rather than the domain model.
+
+% --- Section 6 --------------------------------------------------------------
+\section{Open Issues and Working Assumptions}
+
+\begin{longtblr}[
+  label=none,
+  entry=none
+]{
+  width=\linewidth,
+  rowhead=1,
+  colspec={Q[l,wd=2.8cm] X[l] X[l]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  hline{2}={0.8pt,NetNavy},
+  row{even}={bg=NetTint},
+  cells={font=\small, valign=t},
+  column{1}={font=\sffamily\bfseries\footnotesize, fg=NetNavy},
+  row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+  rowsep=4.5pt,
+  colsep=6pt
+}
+  SRS reference & Open issue & Provisional assumption \\
+  Appendix B.4, \reqid{REQ-REC-1} to \reqid{2} & Mandatory record category in the ERD does not fit transfers. & \code{Record} to \code{Category} multiplicity is \code{0..1}, with a category required only for income and expenses. \\
+  \reqid{REQ-ACC-4}, \reqid{BR-2} & Deleting either participating account in a transfer has undefined financial consequences. & Keep primary-account composition for now; block deletion of accounts with linked transfers and offer archiving until the deletion policy is agreed. \\
+  \reqid{REQ-CAT-3}, \reqid{REQ-BGT-1} & Deleting the category associated with a budget and possible reassignment conflicts are unspecified. & Use association rather than composition. Do not automatically delete or reassign a budget; block category deletion while a budget is attached until review. \\
+  \reqid{REQ-REC-8}, \reqid{REQ-BGT-2}, \code{I-12} & Upcoming records and the exact calendar boundary for budget/report calculations need clarification. & Recalculate balances using the current application date, excluding upcoming records from actual spending totals pending review. \\
+  \reqid{REQ-ACC-4}, \reqid{REQ-RPT-1} & Archived-account treatment in aggregate reports and net worth needs confirmation. & Keep archived accounts and their records; confirm the aggregation policy. \\
+  \reqid{REQ-AUTH-4}, \code{I-11} & OTP retry limits, replacement OTPs, and post-reset session invalidation need confirmation. & Keep OTP attempt tracking in the model; finalize the security rules before implementation. \\
+  SRS 2.5, \code{I-5} & Node.js with Express.js is a proposed change to the allowed stack. & Use the technology-neutral class model; confirm the stack revision before finalizing implementation. \\
+\end{longtblr}
+
+The SRS remains the requirements baseline. These assumptions are listed here so the team can review them without changing requirements implicitly.
+
+\end{document}

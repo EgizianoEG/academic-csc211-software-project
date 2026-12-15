@@ -1,0 +1,219 @@
+% !TEX program = lualatex
+% ============================================================================
+% Netleft SRS: Open Issues, Provisional Discussion, and Gap Discoveries
+% Tailored to Netleft Software Requirements Specification (v1.0)
+% ============================================================================
+\documentclass[11pt,a4paper,oneside]{article}
+
+% --- PDF/A-2b & Color Setup -------------------------------------------------
+\PassOptionsToPackage{dvipsnames,table}{xcolor}
+\usepackage[a-2b]{pdfx}
+
+% --- Engine & Font Setup ----------------------------------------------------
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \usepackage[scaled=0.92]{helvet}
+  \usepackage{inconsolata}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Latin Modern Roman}
+  \setsansfont{Latin Modern Sans}
+  \setmonofont{Latin Modern Mono}[Scale=0.9]
+\fi
+
+% --- Core Layout & Typography -----------------------------------------------
+\usepackage[
+  a4paper,
+  top=2.4cm,
+  bottom=2.3cm,
+  left=2.2cm,
+  right=2.2cm,
+  headheight=24pt,
+  headsep=14pt,
+  footskip=22pt
+]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.12}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% --- Colors (Consistent with Netleft SRS Palette; xcolor loaded by pdfx) ----
+\definecolor{NetNavy}{HTML}{1E3A5F}
+\definecolor{NetSlate}{HTML}{475569}
+\definecolor{NetDark}{HTML}{111827}
+\definecolor{NetTint}{HTML}{F4F7FA}
+\definecolor{NetBorder}{HTML}{CBD5E1}
+
+% --- Tables & Lists ---------------------------------------------------------
+\usepackage{tabularray}
+\UseTblrLibrary{booktabs,varwidth}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.5em, itemsep=2.5pt, topsep=3pt}
+\setlist[enumerate]{leftmargin=1.8em, itemsep=2.5pt, topsep=3pt}
+
+% --- Section Headings -------------------------------------------------------
+\usepackage{titlesec}
+\titleformat{\section}
+  {\large\bfseries\sffamily\color{NetNavy}}
+  {\thesection.}{0.6em}{}
+  [\vspace{2pt}\color{NetNavy}\titlerule]
+\titlespacing*{\section}{0pt}{14pt}{7pt}
+
+% --- Headers & Footers ------------------------------------------------------
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{NetSlate}\textbf{Netleft}: SRS Open Issues and Gap Discoveries}
+\fancyhead[R]{\small\sffamily\color{NetSlate}15 December 2026}
+\fancyfoot[L]{\small\sffamily\color{NetSlate}Reference: Netleft SRS v1.0 (Provisional)}
+\fancyfoot[R]{\small\sffamily\color{NetSlate}Page \thepage\ of \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{NetBorder}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{NetBorder}\leaders\hrule height \footrulewidth\hfill}}
+
+% --- Hyperlinks & PDF Metadata (hyperref loaded by pdfx) --------------------
+\hypersetup{
+  colorlinks=true,
+  linkcolor=NetNavy,
+  urlcolor=NetNavy,
+  citecolor=NetNavy
+}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\begin{document}
+
+% --- Document Header Block --------------------------------------------------
+{\sffamily
+  {\LARGE\bfseries\color{NetNavy} Netleft SRS: Open Issues, Provisional Discussion, and Gap Discoveries}\\[6pt]
+  {\color{NetSlate}\normalsize Personal Finance and Expense Tracker (CSC211 Software Project)}
+}
+\vspace{8pt}
+
+\begin{tblr}{
+  width=\linewidth,
+  colspec={Q[l,wd=3.2cm] X[l]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  column{1}={font=\sffamily\bfseries\small, fg=NetNavy, bg=NetTint},
+  column{2}={font=\small, fg=NetDark},
+  rowsep=4pt,
+  colsep=8pt
+}
+  Project & Netleft (Personal Finance and Expense Tracker) \\
+  SRS Reference & Netleft Software Requirements Specification (v1.0) \\
+  Date & 15 December 2026 \\
+  Status & Provisional (pending instructor approval, if required) \\
+\end{tblr}
+
+\vspace{4pt}
+
+% --- Section 1 --------------------------------------------------------------
+\section{Provisional Backend Stack Revision}
+
+In the current Netleft SRS (v1.0), Section 2.4 (Operating Environment), Section 2.5 (Design and Implementation Constraints), and Open Issue \code{I-5} specify \textbf{Java with Spring Boot} or \textbf{Python 3.14} as the candidate backend technologies, with \textbf{PostgreSQL} fixed as the database.
+
+After reviewing our implementation timeline and team familiarity, we are proposing a move to \textbf{Node.js} with \textbf{Express.js} for the backend while keeping \textbf{PostgreSQL} and the existing frontend stack (\textbf{Tailwind CSS} and \textbf{Chart.js}) unchanged.
+
+\begin{tblr}{
+  width=\linewidth,
+  rowhead=1,
+  colspec={Q[l,wd=3.4cm] X[l] X[l]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  hline{2}={0.8pt,NetNavy},
+  row{even}={bg=NetTint},
+  cells={font=\small, valign=t},
+  column{1}={font=\sffamily\bfseries\small, fg=NetNavy},
+  row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+  rowsep=4.5pt,
+  colsep=7pt
+}
+  Component & Current SRS (v1.0) & Proposed Revision \\
+  Backend runtime & Java or Python 3.14 (Open Issue \code{I-5}) & Node.js \\
+  Backend framework & Spring Boot (if Java) or TBD (if Python) & Express.js (provisional) \\
+  Database & PostgreSQL & PostgreSQL (unchanged) \\
+  Frontend & Browser UI with Tailwind CSS and Chart.js & Unchanged \\
+\end{tblr}
+
+% --- Section 2 --------------------------------------------------------------
+\section{Why We Are Proposing This Change}
+
+This proposal is about delivery risk and schedule fit rather than any technical shortcoming in Java or Python. Netleft is scoped to a single academic term, and choosing a stack the team can move quickly with matters more than theoretical flexibility.
+
+Specifically, moving to Node.js and Express.js helps us:
+\begin{itemize}
+  \item \textbf{Match team familiarity:} More of the team is already comfortable with JavaScript and Node.js, which cuts down ramp-up time early in the build.
+  \item \textbf{Share language across the stack:} Using JavaScript or TypeScript on both the frontend and backend reduces context switching and makes JSON payload handling between the REST API and UI simpler.
+  \item \textbf{Keep setup and debugging lightweight:} Express.js has minimal boilerplate compared to Spring Boot, making local development, testing, and troubleshooting faster.
+  \item \textbf{Protect the deadline:} Less time spent fighting unfamiliar tooling gives us a better chance of delivering a stable, tested release 1.0 on time.
+\end{itemize}
+
+% --- Section 3 --------------------------------------------------------------
+\section{Gaps Identified for Review}
+
+Before we lock in this change and update the SRS, several areas need clearer definition:
+\begin{enumerate}
+  \item \textbf{Stack selection rationale:} Document the practical criteria behind moving from Java or Python to Node.js so the decision is traceable.
+  \item \textbf{Backend structure:} Define a clean separation between routes, controllers, services, and database access so an Express.js codebase stays organized as it grows.
+  \item \textbf{API contract:} Finalize the REST/JSON endpoint conventions, status codes, and error formats (Section 3.2 of the SRS).
+  \item \textbf{Auth, validation, and security:} Specify how session or token authentication, role and ownership checks, request validation, and timed IP blocking (\code{REQ-AUTH-5}, Issue \code{I-9}) will be implemented in Express.js.
+  \item \textbf{PostgreSQL integration and 64-bit integer handling:} Choose a query or ORM approach and migration tool, and verify how signed 64-bit minor-unit amounts (\code{REQ-REC-5}) are handled safely in Node.js (avoiding IEEE-754 floating-point precision loss).
+  \item \textbf{PDF export dependency:} Revisit Open Issue \code{I-6} (PDF generation library), since that choice depends directly on the backend runtime.
+  \item \textbf{Measurable NFRs and verification:} Confirm concrete targets and test procedures for performance, concurrency, and deployment on Ubuntu LTS.
+\end{enumerate}
+
+% --- Section 4 --------------------------------------------------------------
+\section{Open Issues Tracker}
+
+The items below track the decisions needed to close this provisional revision and align it with the existing SRS Open Issues (\code{I-5}, \code{I-6}, \code{I-8}):
+
+\begin{tblr}{
+  width=\linewidth,
+  rowhead=1,
+  colspec={Q[l,wd=1.5cm] X[l] Q[l,wd=3.4cm] Q[c,wd=1.8cm]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  hline{2}={0.8pt,NetNavy},
+  row{even}={bg=NetTint},
+  cells={font=\small, valign=t},
+  column{1}={font=\sffamily\bfseries\footnotesize, fg=NetNavy},
+  row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+  rowsep=4pt,
+  colsep=6pt
+}
+  ID & Open Issue & SRS Link & Status \\
+  OI-01 & Confirm Node.js as the backend runtime (instructor approval, if required) & Replaces options in \code{I-5} & Pending \\
+  OI-02 & Confirm Express.js as the backend framework & \code{I-5} & Pending \\
+  OI-03 & Decide between JavaScript and TypeScript for the backend & \code{I-5}, \code{I-8} & Pending \\
+  OI-04 & Select PostgreSQL client/ORM, migration tool, and 64-bit integer strategy & \code{REQ-REC-5}, \code{I-8} & Pending \\
+  OI-05 & Finalize authentication, authorization, and input validation details & \code{REQ-AUTH-4}, \code{REQ-AUTH-5}, \code{I-9} & Pending \\
+  OI-06 & Select a Node.js PDF generation library for report exports & \code{I-6} & Pending \\
+  OI-07 & Define testing, CI, and Ubuntu LTS deployment procedures & Section 2.4 & Pending \\
+  OI-08 & Update affected SRS sections (2.4, 2.5, Appendix B) & \code{I-5}, \code{I-8} & Pending \\
+\end{tblr}
+
+% --- Section 5 --------------------------------------------------------------
+\section{Impact on Existing Netleft Requirements}
+
+This stack change does \textbf{not} alter Netleft's functional scope, user features, or database choice:
+\begin{itemize}
+  \item All functional requirements (authentication, accounts, categories, income and expense records, budgets, dashboards, and exports) remain unchanged.
+  \item All non-functional and data-integrity rules remain in force, including HTTPS (TLS 1.2+), PostgreSQL persistence, GDPR-aligned data handling, and storing monetary values in minor units as signed 64-bit integers.
+  \item Only the backend runtime constraints (Sections 2.4 and 2.5) and dependent open issues (\code{I-5}, \code{I-6}, \code{I-8}) in \code{Netleft\_SRS.tex} will be updated.
+\end{itemize}
+
+% --- Section 6 --------------------------------------------------------------
+\section{Provisional Conclusion}
+
+We provisionally recommend \textbf{Node.js (with Express.js)} and \textbf{PostgreSQL} as the Netleft backend stack. This keeps the architecture aligned with the SRS while giving the team the most practical path to a clean, tested release within the academic term.
+
+Pending any required instructor confirmation, we will record the final decision and update \code{Netleft\_SRS.tex} (v1.0) accordingly.
+
+\end{document}

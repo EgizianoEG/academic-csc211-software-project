@@ -1,0 +1,35 @@
+classDiagram
+    direction LR
+    class Money {
+        <<dataType>>
+        -minorUnits: BigInt
+        +add(other: Money) Money
+        +subtract(other: Money) Money
+        +isPositive() Boolean
+        +fromDecimalString(value: String) Money$
+        +toDecimalString() String
+    }
+    class AccountType {
+        <<enumeration>>
+        CASH
+        BANK
+        CARD
+        SAVINGS
+    }
+    class RecordType {
+        <<enumeration>>
+        INCOME
+        EXPENSE
+        TRANSFER
+    }
+    class CategoryType {
+        <<enumeration>>
+        INCOME
+        EXPENSE
+    }
+    class BudgetStatus {
+        <<enumeration>>
+        OK
+        WARNING
+        OVERSPENT
+    }

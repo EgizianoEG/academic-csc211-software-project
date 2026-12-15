@@ -1,0 +1,4 @@
+$pdf_mode = 4;            # 4 = lualatex
+$aux_dir  = 'build';      # temporary files
+$out_dir  = '..';         # final PDF in docs/architecture/
+$emulate_aux = 1;         # ensures -auxdir works on TeX Live too

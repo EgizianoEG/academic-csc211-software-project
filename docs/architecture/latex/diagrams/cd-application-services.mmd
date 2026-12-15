@@ -1,0 +1,48 @@
+classDiagram
+    direction TB
+    class AuthService {
+        +register(email: String, password: String, currency: String) User
+        +login(email: String, password: String, ip: String) Session
+        +logout(sessionId: String) void
+        +requestOtp(email: String) void
+        +resetPassword(email: String, otp: String, password: String) void
+        +deleteUser(userId: UUID, password: String) void
+    }
+    class AccountService {
+        +listWithBalances(userId: UUID) AccountSummary[*]
+        +create(userId: UUID, accountData: AccountInput) Account
+        +update(userId: UUID, accountId: UUID, changes: AccountInput) Account
+        +archive(userId: UUID, accountId: UUID) Account
+        +delete(userId: UUID, accountId: UUID) void
+    }
+    class RecordService {
+        +list(userId: UUID, filters: RecordFilter) RecordPage
+        +create(userId: UUID, recordData: RecordInput) RecordResult
+        +update(userId: UUID, recordId: UUID, changes: RecordInput) RecordResult
+        +delete(userId: UUID, recordId: UUID) void
+    }
+    class CategoryService {
+        +seedDefaults(userId: UUID) void
+        +list(userId: UUID) Category[*]
+        +create(userId: UUID, categoryData: CategoryInput) Category
+        +rename(userId: UUID, categoryId: UUID, name: String) Category
+        +deleteAndReassign(userId: UUID, categoryId: UUID, targetId: UUID) void
+    }
+    class BudgetService {
+        +listWithStatus(userId: UUID) BudgetSummary[*]
+        +setBudget(userId: UUID, categoryId: UUID, amount: Money) Budget
+        +deleteBudget(userId: UUID, budgetId: UUID) void
+        +checkStatusChange(userId: UUID, categoryId: UUID) BudgetStatus
+    }
+    class ReportService {
+        +getDashboard(userId: UUID) DashboardSummary
+        +getMonthlyReport(userId: UUID, year: Integer, month: Integer, accountIds: UUID[*]) MonthlyReport
+        +getYearlyReport(userId: UUID, year: Integer, accountIds: UUID[*]) YearlyReport
+    }
+    class ExportService {
+        +exportCsv(userId: UUID, filters: RecordFilter) Bytes
+        +exportPdf(userId: UUID, reportOptions: ReportFilter) Bytes
+    }
+    AuthService ..> CategoryService : seed defaults
+    RecordService ..> BudgetService : check alerts
+    ExportService ..> ReportService : report data

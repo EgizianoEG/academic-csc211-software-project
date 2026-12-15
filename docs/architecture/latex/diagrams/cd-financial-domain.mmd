@@ -1,0 +1,53 @@
+classDiagram
+    direction TB
+    class User {
+        -userId: UUID
+        -email: String
+        -passwordHash: String
+        -currency: String
+        +changePasswordHash(hash: String) void
+    }
+    class Account {
+        -accountId: UUID
+        -name: String
+        -type: AccountType
+        -openingBalance: Money
+        -archived: Boolean
+        +rename(name: String) void
+        +changeType(type: AccountType) void
+        +archive() void
+        +calculateBalance(records: Record[*], today: Date) Money
+    }
+    class Record {
+        -recordId: UUID
+        -type: RecordType
+        -date: Date
+        -amount: Money
+        -note: String
+        +isUpcoming(today: Date) Boolean
+        +isTransfer() Boolean
+        +validate() void
+    }
+    class Category {
+        -categoryId: UUID
+        -name: String
+        -type: CategoryType
+        -predefined: Boolean
+        +rename(name: String) void
+        +canBeDeleted() Boolean
+    }
+    class Budget {
+        -budgetId: UUID
+        -monthlyAmount: Money
+        +updateAmount(amount: Money) void
+        +calculateSpent(records: Record[*], month: YearMonth) Money
+        +calculateRemaining(spent: Money) Money
+        +calculatePercentUsed(spent: Money) Number
+        +evaluateStatus(spent: Money) BudgetStatus
+    }
+    User "1" *-- "0..8" Account : owns
+    User "1" *-- "1..*" Category : defines
+    Account "1" *-- "0..*" Record : primary account
+    Record "0..*" --> "0..1" Account : destination
+    Category "0..1" -- "0..*" Record : classifies
+    Category "1" -- "0..1" Budget : sets limit

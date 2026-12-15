@@ -1,0 +1,19 @@
+flowchart TB
+    subgraph C["Client (browser)"]
+        UI["1. Presentation layer (client)<br/>HTML, Tailwind CSS, JavaScript, Chart.js"]
+    end
+    subgraph B["Backend (single application)"]
+        API["1. Presentation layer (server)<br/>REST routes, controllers and middleware"]
+        APP["2. Application layer<br/>Feature services and use cases"]
+        DOM["3. Domain layer<br/>Entities, monetary values and business rules"]
+        DATA["4. Data and infrastructure layer<br/>Repositories and technical services"]
+        API --> APP
+        APP --> DOM
+        APP --> DATA
+        DATA -.->|maps domain objects| DOM
+    end
+    DB[("PostgreSQL")]
+    EMAIL["SMTP email service"]
+    UI <-->|"HTTPS / REST JSON"| API
+    DATA <-->|"Parameterized SQL"| DB
+    DATA -->|"Password-reset OTPs"| EMAIL

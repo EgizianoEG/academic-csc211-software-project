@@ -1,0 +1,37 @@
+classDiagram
+    direction TB
+    class User {
+        -userId: UUID
+        -email: String
+        -passwordHash: String
+        -currency: String
+        +changePasswordHash(hash: String) void
+    }
+    class Session {
+        -sessionId: String
+        -lastAccessedAt: DateTime
+        -expiresAt: DateTime
+        +isExpired(now: DateTime) Boolean
+        +refresh(now: DateTime) void
+    }
+    class ResetOtp {
+        -otpId: UUID
+        -codeHash: String
+        -issuedAt: DateTime
+        -expiresAt: DateTime
+        -used: Boolean
+        -wrongAttempts: Integer
+        +canBeUsed(now: DateTime, maxAttempts: Integer) Boolean
+        +recordWrongAttempt() void
+        +markUsed() void
+    }
+    class LoginAttempt {
+        -ipAddress: String
+        -failedCount: Integer
+        -blockedUntil: DateTime
+        +isBlocked(now: DateTime) Boolean
+        +recordFailure(now: DateTime) void
+        +reset() void
+    }
+    User "1" *-- "0..*" Session : holds
+    User "1" *-- "0..*" ResetOtp : requests
