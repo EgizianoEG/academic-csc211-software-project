@@ -1,0 +1,6 @@
+/* Tailwind utilities only (no preflight), so the hand-written Netleft theme in styles.css stays authoritative.
+   Build: npm run build:css  ->  src/public/css/tailwind.css */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "../index.html";
+@source "../js";

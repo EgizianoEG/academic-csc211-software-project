@@ -1,0 +1,36 @@
+{
+  "name": "netleft",
+  "version": "1.0.0",
+  "description": "Netleft Personal Finance and Expense Tracker (CSC211)",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "node scripts/migrate.js",
+    "build:css": "tailwindcss -i src/public/css/tailwind.input.css -o src/public/css/tailwind.css --minify",
+    "lint:arch": "node scripts/check-architecture.js",
+    "test:unit": "node scripts/run-tests.js unit",
+    "test:int": "node scripts/run-tests.js integration",
+    "test": "c8 --reporter=text --reporter=json-summary --check-coverage --lines 80 --functions 80 --branches 75 node scripts/run-tests.js && node scripts/check-coverage.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "chart.js": "^4.6.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "nodemailer": "^11.1.0",
+    "pdfkit": "^0.21.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "c8": "^12.0.0",
+    "tailwindcss": "^4.3.5"
+  }
+}

@@ -46,3 +46,8 @@ Thumbs.db
 desktop.ini
 *.swp
 *~
+
+# Node.js & runtime environment
+node_modules/
+.env
+coverage/
