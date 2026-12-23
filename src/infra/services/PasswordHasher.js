@@ -1,3 +1,5 @@
+/** Wraps bcrypt password hashing and comparison behind an injectable infrastructure service. */
+
 import bcrypt from 'bcryptjs';
 
 export class PasswordHasher {

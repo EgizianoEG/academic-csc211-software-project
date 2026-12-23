@@ -1,3 +1,5 @@
+/** Persists and retrieves user-owned monthly budgets and their associated category information. */
+
 import { Budget } from '../../domain/Budget.js';
 import { Money } from '../../domain/Money.js';
 

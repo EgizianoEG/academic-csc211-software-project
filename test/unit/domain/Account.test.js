@@ -1,3 +1,5 @@
+/** Unit tests account invariants, balance calculation, upcoming records and integer overflow handling. */
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {

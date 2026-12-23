@@ -1,3 +1,5 @@
+/** Unit tests financial record types, calendar dates, account/category links and upcoming status. */
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { Record, Money, RecordType, ValidationError } from '../../../src/domain/index.js';

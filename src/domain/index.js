@@ -1,3 +1,5 @@
+/** Re-exports domain entities, enums and errors through a common import entry point. */
+
 export * from './errors.js';
 export * from './enums.js';
 export { Money } from './Money.js';

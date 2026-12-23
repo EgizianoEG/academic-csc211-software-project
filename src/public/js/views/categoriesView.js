@@ -1,3 +1,5 @@
+/** Renders income and expense category management, including reassignment and deletion dialogs. */
+
 import { apiRequest, applyFormErrors } from '../api.js';
 import { escapeHtml, state } from '../state.js';
 

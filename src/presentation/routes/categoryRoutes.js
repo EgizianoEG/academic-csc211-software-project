@@ -1,3 +1,5 @@
+/** Defines category API endpoints and their input validation. */
+
 import express from 'express';
 import { validateBody } from '../middleware/requestValidator.js';
 

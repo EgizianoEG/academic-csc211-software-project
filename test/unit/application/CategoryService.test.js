@@ -1,3 +1,5 @@
+/** Unit tests default category seeding, custom category rules and reassignment workflows. */
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { CategoryService } from '../../../src/application/CategoryService.js';

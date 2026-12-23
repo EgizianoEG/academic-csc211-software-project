@@ -1,3 +1,5 @@
+/** Unit tests budget management and status transitions without a database. */
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { BudgetService } from '../../../src/application/BudgetService.js';

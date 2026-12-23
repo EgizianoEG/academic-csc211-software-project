@@ -1,3 +1,5 @@
+/** Coordinates registration, session issuance, login throttling, password resets and account security workflows. */
+
 import crypto from 'node:crypto';
 import { User } from '../domain/User.js';
 import { Session } from '../domain/Session.js';
@@ -246,6 +248,7 @@ export class AuthService {
       });
     }
 
+    // Return the same public message whether the email exists to limit account enumeration.
     const genericMessage =
       'If an account with that email exists, a 6-digit reset code has been sent.';
     const user = await this.userRepository.findByEmail(normalizedEmail);
@@ -322,6 +325,7 @@ export class AuthService {
     }
 
     const newPasswordHash = await this.passwordHasher.hash(newPassword);
+    // Consume the code, change the password and revoke existing sessions together.
     await this.transactionManager.withTransaction(async (tx) => {
       activeOtp.markUsed();
       await this.resetOtpRepository.save(activeOtp, tx);

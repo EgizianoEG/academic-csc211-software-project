@@ -1,3 +1,5 @@
+/** Persists user-owned categories and supports lookup and locking during category changes. */
+
 import { Category } from '../../domain/Category.js';
 
 function mapRowToCategory(row) {

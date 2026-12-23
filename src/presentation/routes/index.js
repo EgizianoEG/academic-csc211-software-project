@@ -1,3 +1,5 @@
+/** Assembles feature API routers and applies shared protection and health endpoint handling. */
+
 import express from 'express';
 import { createAuthRouter } from './authRoutes.js';
 import { createAccountRouter } from './accountRoutes.js';

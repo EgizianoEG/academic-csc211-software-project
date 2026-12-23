@@ -1,3 +1,5 @@
+/** Stores and retrieves password-reset code state for a user, including expiry and attempts. */
+
 import { ResetOtp } from '../../domain/ResetOtp.js';
 
 function mapRowToResetOtp(row) {

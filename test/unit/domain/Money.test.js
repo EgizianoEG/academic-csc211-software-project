@@ -1,3 +1,5 @@
+/** Unit tests minor-unit parsing, exact arithmetic, formatting and signed 64-bit boundaries. */
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { Money, ValidationError } from '../../../src/domain/index.js';

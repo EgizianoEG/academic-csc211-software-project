@@ -1,3 +1,5 @@
+/** Validates record filters and mutation inputs, delegates to RecordService and returns API responses. */
+
 import { ValidationError, NotFoundError } from '../../domain/errors.js';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

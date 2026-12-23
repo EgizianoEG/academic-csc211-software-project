@@ -1,3 +1,5 @@
+/** Creates and disposes Chart.js visualizations using report data and theme-aware formatting. */
+
 import { minorToChartNumber, formatCurrency } from './money.js';
 import { state, getUserCurrency } from './state.js';
 

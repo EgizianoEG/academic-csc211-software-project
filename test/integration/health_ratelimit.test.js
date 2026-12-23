@@ -1,3 +1,5 @@
+/** Verifies the health endpoint and request rate-limiting behavior through HTTP. */
+
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startTestContext } from './_helpers.js';

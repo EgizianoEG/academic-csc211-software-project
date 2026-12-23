@@ -1,3 +1,5 @@
+/** Models failed login tracking and the temporary blocking window for an IP address. */
+
 import { ValidationError } from './errors.js';
 
 export class LoginAttempt {

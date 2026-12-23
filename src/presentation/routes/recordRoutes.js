@@ -1,3 +1,5 @@
+/** Defines record CRUD and filtering endpoints and payload validation. */
+
 import express from 'express';
 import { validateBody } from '../middleware/requestValidator.js';
 

@@ -1,3 +1,5 @@
+/** Unit tests the email fallback, HTTP error/validation middleware and connection-pool error handling. */
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { EmailService } from '../../../src/infra/services/EmailService.js';

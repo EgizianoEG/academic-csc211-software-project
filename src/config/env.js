@@ -1,3 +1,5 @@
+/** Loads runtime settings and provides application-time-zone dates for consistent financial periods. */
+
 /**
  * Load and validate runtime configuration from process.env and optional overrides.
  * @param {object} [overrides]

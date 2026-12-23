@@ -1,3 +1,5 @@
+/** Exercises registration, sessions, login protection, password resets and account security through HTTP. */
+
 import { describe, it, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { startTestContext } from './_helpers.js';

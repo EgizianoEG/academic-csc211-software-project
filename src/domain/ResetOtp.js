@@ -1,3 +1,5 @@
+/** Models password-reset codes, expiry, attempt limits and single-use state. */
+
 import { ValidationError } from './errors.js';
 
 export class ResetOtp {

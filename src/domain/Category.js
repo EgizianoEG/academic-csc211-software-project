@@ -1,3 +1,5 @@
+/** Defines an income or expense category with rules for names and predefined categories. */
+
 import { ValidationError, ConflictError } from './errors.js';
 import { CategoryType } from './enums.js';
 

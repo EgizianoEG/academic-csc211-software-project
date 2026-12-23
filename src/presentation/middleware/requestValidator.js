@@ -1,3 +1,5 @@
+/** Provides reusable HTTP body and query validation middleware with field-level errors. */
+
 import { ValidationError } from '../../domain/errors.js';
 
 /**

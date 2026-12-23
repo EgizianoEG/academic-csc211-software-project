@@ -1,3 +1,5 @@
+/** Unit tests PDF generation for populated and empty financial reports. */
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { PdfExporter } from '../../../src/infra/services/PdfExporter.js';

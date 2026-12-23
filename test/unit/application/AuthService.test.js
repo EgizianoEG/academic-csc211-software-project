@@ -1,3 +1,5 @@
+/** Unit tests account authentication and password-reset workflows with injected in-memory dependencies. */
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { AuthService } from '../../../src/application/AuthService.js';

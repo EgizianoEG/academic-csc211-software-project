@@ -1,3 +1,5 @@
+/** Defines budget API endpoints and input validation. */
+
 import express from 'express';
 import { validateBody } from '../middleware/requestValidator.js';
 

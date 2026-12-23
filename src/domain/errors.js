@@ -1,3 +1,5 @@
+/** Defines operational domain errors with codes and details that the HTTP error handler can translate into consistent responses. */
+
 /**
  * Base operational domain error mapped by Express errorHandler.
  */

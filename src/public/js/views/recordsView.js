@@ -1,3 +1,5 @@
+/** Renders the searchable, filterable transaction history and record creation, editing and deletion dialogs. */
+
 import { apiRequest, applyFormErrors, downloadExportFile } from '../api.js';
 import {
   formatCurrency,
@@ -65,6 +67,7 @@ export async function renderRecordsView(container, ctx) {
     return;
   }
 
+  // Archived accounts remain available in history filters but cannot receive new records.
   const activeAccounts = accounts.filter((a) => !a.archived);
 
   container.innerHTML = `

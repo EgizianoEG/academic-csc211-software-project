@@ -1,3 +1,5 @@
+/** Validates export requests and coordinates filtered CSV records and PDF reports. */
+
 import { RecordType } from '../domain/enums.js';
 import { ValidationError } from '../domain/errors.js';
 

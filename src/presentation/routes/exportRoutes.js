@@ -1,3 +1,5 @@
+/** Defines authenticated CSV and PDF export endpoints. */
+
 import express from 'express';
 
 /**

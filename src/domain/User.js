@@ -1,3 +1,5 @@
+/** Defines a Netleft user and validates identity and password-related domain fields. */
+
 import { ValidationError } from './errors.js';
 import { isValidCurrency } from './enums.js';
 

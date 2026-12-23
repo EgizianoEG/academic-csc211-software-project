@@ -1,3 +1,5 @@
+/** Models authenticated sessions and their sliding inactivity expiration. */
+
 import { ValidationError } from './errors.js';
 
 export class Session {

@@ -1,3 +1,5 @@
+/** Defines the financial account entity and its balance calculation, including transfers and future-dated records. */
+
 import { ValidationError } from './errors.js';
 import { AccountType, RecordType } from './enums.js';
 import { Money } from './Money.js';

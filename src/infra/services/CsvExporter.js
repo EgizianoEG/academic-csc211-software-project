@@ -1,3 +1,5 @@
+/** Serializes record exports as CSV with formatted amounts, escaping and spreadsheet formula protection. */
+
 import { Money } from '../../domain/Money.js';
 import { RecordType } from '../../domain/enums.js';
 

@@ -1,3 +1,5 @@
+/** Handles authentication HTTP requests, session cookies and password/account management responses. */
+
 import { Session } from '../../domain/Session.js';
 import { SESSION_COOKIE_NAME } from '../middleware/sessionAuth.js';
 

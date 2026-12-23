@@ -1,3 +1,5 @@
+/** Manages monthly expense budgets and calculates usage, status and threshold-crossing alerts. */
+
 import crypto from 'node:crypto';
 import { Budget } from '../domain/Budget.js';
 import { Money } from '../domain/Money.js';

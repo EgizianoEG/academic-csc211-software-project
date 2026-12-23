@@ -1,3 +1,5 @@
+/** Creates request rate-limiting middleware to bound API request volume. */
+
 import { rateLimit } from 'express-rate-limit';
 
 /**

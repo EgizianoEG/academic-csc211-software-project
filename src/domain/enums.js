@@ -1,3 +1,5 @@
+/** Defines shared domain enum values and currency validation used throughout the finance application. */
+
 export const AccountType = Object.freeze({
   CASH: 'CASH',
   BANK: 'BANK',

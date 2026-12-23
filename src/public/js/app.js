@@ -1,3 +1,5 @@
+/** Bootstraps the browser application, coordinates navigation, authentication state, dialogs and feature view lifecycles. */
+
 import { apiRequest, setUnauthorizedHandler } from './api.js';
 import {
   clearAuthSession,
@@ -389,6 +391,7 @@ async function navigate(route, options = {}) {
     mobileOpenBtn.setAttribute('aria-expanded', 'false');
   }
 
+  // Release view-owned listeners and charts before mounting the next route.
   runCleanups();
   syncShellChrome();
 

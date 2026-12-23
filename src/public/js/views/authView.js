@@ -1,3 +1,5 @@
+/** Renders sign-in, registration and password reset screens and coordinates authentication form submissions. */
+
 import { apiRequest, applyFormErrors } from '../api.js';
 import { CURRENCY_OPTIONS } from '../money.js';
 import { escapeHtml, setAuthSession } from '../state.js';

@@ -1,3 +1,5 @@
+/** Adapts category HTTP requests to CategoryService, including category reassignment during deletion. */
+
 import { ValidationError, NotFoundError } from '../../domain/errors.js';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

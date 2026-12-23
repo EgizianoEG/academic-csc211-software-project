@@ -1,3 +1,5 @@
+/** Stores shared client session, UI preferences and application state and provides safe HTML escaping helpers. */
+
 const THEME_STORAGE_KEY = 'netleft_theme';
 const SIDEBAR_STORAGE_KEY = 'netleft_sidebar_collapsed';
 

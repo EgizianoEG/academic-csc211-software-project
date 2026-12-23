@@ -1,3 +1,5 @@
+/** Maps application errors to consistent JSON HTTP responses and handles missing routes and unexpected failures. */
+
 import { DomainError, NotFoundError } from '../../domain/errors.js';
 
 export function notFoundHandler(req, res, next) {

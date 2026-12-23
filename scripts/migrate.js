@@ -1,3 +1,5 @@
+/** Applies pending PostgreSQL migrations as a standalone command and closes the connection pool when finished. Used to prepare or upgrade the database without starting the HTTP server. */
+
 import 'dotenv/config';
 
 import { loadConfig } from '../src/config/env.js';

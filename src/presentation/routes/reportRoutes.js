@@ -1,3 +1,5 @@
+/** Defines dashboard and period-report endpoints. */
+
 import express from 'express';
 
 /**

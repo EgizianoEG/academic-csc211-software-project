@@ -1,3 +1,5 @@
+/** Renders account balances and account management forms and connects them to the account API. */
+
 import { apiRequest, applyFormErrors } from '../api.js';
 import { formatCurrency, parseMajorToMinorString } from '../money.js';
 import { escapeHtml, getUserCurrency, state } from '../state.js';

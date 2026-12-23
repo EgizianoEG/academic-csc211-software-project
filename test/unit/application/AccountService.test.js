@@ -1,3 +1,5 @@
+/** Unit tests account workflows using in-memory dependencies, including balances and deletion restrictions. */
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { AccountService } from '../../../src/application/AccountService.js';

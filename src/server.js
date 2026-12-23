@@ -1,3 +1,5 @@
+/** Starts Netleft, applies pending database migrations before accepting HTTP requests, and closes the server and pool on shutdown. */
+
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
@@ -14,6 +16,7 @@ export async function startServer() {
   const pool = createPool(config);
 
   try {
+    // Complete schema changes before any request can reach repositories using the new schema.
     const applied = await runMigrations(pool);
     if (applied.length > 0) {
       console.log(`Applied database migrations: ${applied.join(', ')}`);
@@ -44,6 +47,7 @@ export async function startServer() {
       process.exit(0);
     });
 
+    // Bound shutdown time if an open connection or request prevents graceful completion.
     setTimeout(() => {
       console.error('Forced shutdown after timeout.');
       process.exit(1);

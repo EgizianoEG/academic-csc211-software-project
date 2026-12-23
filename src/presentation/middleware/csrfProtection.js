@@ -1,3 +1,5 @@
+/** Verifies session-bound CSRF tokens on authenticated state-changing requests using a timing-safe comparison. */
+
 import crypto from 'node:crypto';
 import { ForbiddenError } from '../../domain/errors.js';
 
@@ -14,6 +16,7 @@ function tokensMatch(actual, expected) {
   }
   const bufA = Buffer.from(actual, 'utf8');
   const bufB = Buffer.from(expected, 'utf8');
+  // timingSafeEqual requires equal byte lengths and throws otherwise.
   if (bufA.length !== bufB.length) {
     return false;
   }

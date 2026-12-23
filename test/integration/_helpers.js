@@ -1,3 +1,5 @@
+/** Provides shared PostgreSQL-backed HTTP integration test setup, database resets, request helpers and cleanup. */
+
 import http from 'node:http';
 import { loadConfig } from '../../src/config/env.js';
 import { createPool } from '../../src/infra/db/pool.js';
@@ -54,6 +56,7 @@ export async function startTestContext(configOverrides = {}) {
     throw lastErr;
   }
 
+  // Suites share a test database and truncate its tables, so hold a lock for each suite.
   const lockClient = await acquireAdvisoryLockWithRetry();
 
   await runMigrations(pool);

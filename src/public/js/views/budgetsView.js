@@ -1,3 +1,5 @@
+/** Renders budget usage and status, with forms for managing category spending limits. */
+
 import { apiRequest, applyFormErrors } from '../api.js';
 import {
   formatCurrency,

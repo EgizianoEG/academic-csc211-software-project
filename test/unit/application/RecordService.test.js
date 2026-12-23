@@ -1,3 +1,5 @@
+/** Unit tests financial record mutations, validation and budget alerts using mock repositories. */
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { RecordService } from '../../../src/application/RecordService.js';

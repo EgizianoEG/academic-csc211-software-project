@@ -1,3 +1,5 @@
+/** Persists authenticated session state and supports refresh, expiry and invalidation. */
+
 import { Session } from '../../domain/Session.js';
 
 function mapRowToSession(row) {

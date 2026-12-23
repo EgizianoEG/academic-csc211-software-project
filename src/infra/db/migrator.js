@@ -1,3 +1,5 @@
+/** Applies each pending SQL migration once, serializing concurrent startup processes and recording successful migrations atomically. */
+
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -14,6 +16,7 @@ export async function runMigrations(pool) {
   const appliedNow = [];
 
   try {
+    // The session-level advisory lock serializes schema changes across server instances.
     await client.query('SELECT pg_advisory_lock($1)', [MIGRATION_LOCK_KEY]);
 
     await client.query(`
@@ -40,6 +43,7 @@ export async function runMigrations(pool) {
       }
 
       const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, fileName), 'utf8');
+      // Record the migration in the same transaction as its SQL so a failure can be retried.
       await client.query('BEGIN');
       try {
         await client.query(sql);

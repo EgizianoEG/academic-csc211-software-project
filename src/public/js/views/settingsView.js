@@ -1,3 +1,5 @@
+/** Renders user settings and account security actions such as currency changes, password changes and account deletion. */
+
 import { apiRequest, applyFormErrors } from '../api.js';
 import {
   clearAuthSession,

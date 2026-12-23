@@ -1,3 +1,5 @@
+/** Defines account API endpoints and their validation and protection middleware. */
+
 import express from 'express';
 import { validateBody } from '../middleware/requestValidator.js';
 

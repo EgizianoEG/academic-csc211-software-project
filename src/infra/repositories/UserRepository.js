@@ -1,3 +1,5 @@
+/** Maps PostgreSQL user rows to domain users and handles account persistence, lookup and deletion. */
+
 import { User } from '../../domain/User.js';
 
 function mapRowToUser(row) {

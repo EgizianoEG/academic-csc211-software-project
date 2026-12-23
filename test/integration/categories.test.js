@@ -1,3 +1,5 @@
+/** Exercises category creation, validation, reassignment and deletion through the HTTP API. */
+
 import { describe, it, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { startTestContext } from './_helpers.js';

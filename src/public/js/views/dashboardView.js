@@ -1,3 +1,5 @@
+/** Renders the overview of net worth, monthly cash flow, recent records, spending and budget alerts. */
+
 import { apiRequest } from '../api.js';
 import { formatCurrency } from '../money.js';
 import { renderCategoryDoughnutChart, destroyChart } from '../charts.js';

@@ -1,3 +1,5 @@
+/** Persists accounts and retrieves owner-scoped account rows, including row locks for balance-sensitive operations. */
+
 import { Account } from '../../domain/Account.js';
 import { Money } from '../../domain/Money.js';
 

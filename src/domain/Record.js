@@ -1,3 +1,5 @@
+/** Defines income, expense and transfer records, validating their amount, date and required account/category relationships. */
+
 import { ValidationError } from './errors.js';
 import { RecordType } from './enums.js';
 import { Money } from './Money.js';

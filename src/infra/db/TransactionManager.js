@@ -1,3 +1,5 @@
+/** Runs repository operations on a shared PostgreSQL client inside one transaction, committing or rolling back as a unit. */
+
 export class TransactionManager {
   /**
    * @param {import('pg').Pool | { pool: import('pg').Pool }} poolOrOpts

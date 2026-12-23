@@ -1,3 +1,5 @@
+/** Adapts budget HTTP requests to BudgetService and serializes budget responses. */
+
 import { BudgetStatus } from '../../domain/enums.js';
 import { ValidationError, NotFoundError } from '../../domain/errors.js';
 import { getCurrentYearMonth } from '../../config/env.js';

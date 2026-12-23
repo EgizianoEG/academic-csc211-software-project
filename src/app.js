@@ -1,3 +1,5 @@
+/** Composition root for the backend: constructs repositories, services and controllers, configures Express middleware, and serves the API and browser assets. */
+
 import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
@@ -189,6 +191,7 @@ export function createApp(deps = {}) {
   app.use(express.json({ limit: '1mb' }));
 
   const currentDir = import.meta.dirname;
+  // Serve Chart.js locally so the browser's self-only script policy permits it.
   const chartJsPath = path.resolve(currentDir, '../node_modules/chart.js/dist/chart.umd.js');
   app.get('/vendor/chart.umd.js', (req, res) => res.sendFile(chartJsPath));
 
@@ -206,6 +209,7 @@ export function createApp(deps = {}) {
 
   app.use('/api/{*splat}', notFoundHandler);
 
+  // Browser routes share the SPA shell; API paths must retain JSON error responses.
   const indexHtmlPath = path.join(publicDir, 'index.html');
   app.get('/{*splat}', (req, res, next) => {
     if (req.path.startsWith('/api/') || req.path === '/api') {

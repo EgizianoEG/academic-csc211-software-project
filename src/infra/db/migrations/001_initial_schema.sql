@@ -1,3 +1,5 @@
+-- Creates the initial PostgreSQL schema for authentication and finance data, with constraints and indexes supporting integrity and owner-scoped queries.
+
 CREATE TABLE IF NOT EXISTS schema_migrations (
   version TEXT PRIMARY KEY,
   applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -54,6 +56,7 @@ CREATE TABLE IF NOT EXISTS accounts (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Account names are unique within a user regardless of letter case.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_accounts_user_lower_name
   ON accounts (user_id, LOWER(name));
 CREATE INDEX IF NOT EXISTS idx_accounts_user_id ON accounts (user_id);
@@ -67,6 +70,7 @@ CREATE TABLE IF NOT EXISTS categories (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Income and expense categories have separate namespaces for case-insensitive names.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_categories_user_type_lower_name
   ON categories (user_id, type, LOWER(name));
 CREATE INDEX IF NOT EXISTS idx_categories_user_id ON categories (user_id);
@@ -83,6 +87,7 @@ CREATE TABLE IF NOT EXISTS records (
   note VARCHAR(255) NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  -- Transfers require two distinct accounts; income and expenses require a category.
   CONSTRAINT chk_record_type_links CHECK (
     (type = 'TRANSFER' AND destination_account_id IS NOT NULL AND destination_account_id <> account_id AND category_id IS NULL)
     OR (type IN ('INCOME', 'EXPENSE') AND destination_account_id IS NULL AND category_id IS NOT NULL)

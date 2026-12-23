@@ -1,3 +1,5 @@
+/** Browser-side exact minor-unit parsing and display helpers, with controlled numeric conversion for chart rendering. */
+
 export const MIN_MINOR_UNITS = -9223372036854775808n;
 export const MAX_MINOR_UNITS = 9223372036854775807n;
 

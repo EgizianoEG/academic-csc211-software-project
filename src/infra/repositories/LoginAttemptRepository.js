@@ -1,3 +1,5 @@
+/** Persists IP-based login failures and temporary block state. */
+
 import { LoginAttempt } from '../../domain/LoginAttempt.js';
 
 function mapRowToLoginAttempt(row) {

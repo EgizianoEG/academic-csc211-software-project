@@ -1,3 +1,5 @@
+/** Verifies report summaries and downloadable CSV/PDF exports through real HTTP endpoints. */
+
 import { describe, it, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { startTestContext } from './_helpers.js';

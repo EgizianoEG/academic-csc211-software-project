@@ -1,3 +1,5 @@
+/** Exercises HTTP record CRUD, transfer handling, filtering and validation with real persistence. */
+
 import { describe, it, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { startTestContext } from './_helpers.js';

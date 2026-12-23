@@ -1,3 +1,5 @@
+/** Renders monthly and yearly financial reports, category charts, account filters and report exports. */
+
 import { apiRequest, downloadExportFile } from '../api.js';
 import { formatCurrency } from '../money.js';
 import {

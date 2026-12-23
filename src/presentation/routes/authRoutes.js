@@ -1,3 +1,5 @@
+/** Defines registration, login and password/account management endpoints and their authentication requirements. */
+
 import express from 'express';
 import { validateBody } from '../middleware/requestValidator.js';
 

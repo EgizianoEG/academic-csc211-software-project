@@ -1,3 +1,5 @@
+/** Central browser API client for authenticated requests, CSRF headers, error handling, validation feedback and file downloads. */
+
 import { state, clearAuthSession } from './state.js';
 
 let unauthorizedHandler = null;
@@ -142,6 +144,7 @@ export async function downloadExportFile(path, fallbackFilename) {
   document.body.appendChild(link);
   link.click();
   link.remove();
+  // Give the browser time to begin the download before releasing the object URL.
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   return filename;
 }

@@ -1,3 +1,5 @@
+/** Unit tests dashboard and period-report calculations using in-memory financial records. */
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { ReportService } from '../../../src/application/ReportService.js';

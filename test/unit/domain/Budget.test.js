@@ -1,3 +1,5 @@
+/** Unit tests monthly spending, remaining balance, percentages and budget thresholds. */
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {

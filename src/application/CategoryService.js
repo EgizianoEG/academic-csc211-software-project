@@ -1,3 +1,5 @@
+/** Manages default and custom income/expense categories, including reassignment when deleting categories. */
+
 import crypto from 'node:crypto';
 import { Category } from '../domain/Category.js';
 import {
@@ -197,6 +199,7 @@ export class CategoryService {
           : null;
 
       let reassignedCount = 0;
+      // Preserve the existing record history by moving it to a category of the same type.
       if (recordCount > 0 || targetId !== null) {
         if (!targetId) {
           throw new ValidationError(

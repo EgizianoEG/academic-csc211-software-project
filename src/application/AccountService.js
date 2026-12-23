@@ -1,3 +1,5 @@
+/** Coordinates account management, derived balances, archival rules and deletion safeguards. */
+
 import crypto from 'node:crypto';
 import { Account } from '../domain/Account.js';
 import { Money } from '../domain/Money.js';

@@ -1,3 +1,5 @@
+/** Delivers password-reset codes through SMTP or a test fallback outbox when configured. */
+
 import nodemailer from 'nodemailer';
 
 export class EmailService {

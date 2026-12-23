@@ -1,3 +1,5 @@
+/** Builds downloadable PDF financial reports from report summaries. */
+
 import PDFDocument from 'pdfkit';
 import { Money } from '../../domain/Money.js';
 

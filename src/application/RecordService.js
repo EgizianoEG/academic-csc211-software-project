@@ -1,3 +1,5 @@
+/** Manages financial records, validating ownership and account balances within transactions and returning budget alerts. */
+
 import crypto from 'node:crypto';
 import { Record } from '../domain/Record.js';
 import { Money } from '../domain/Money.js';
@@ -189,6 +191,7 @@ export class RecordService {
 
     return this.transactionManager.withTransaction(async (tx) => {
       const accountIds = [record.accountId, record.destinationAccountId].filter(Boolean);
+      // Lock affected accounts before validating balances so concurrent writes coordinate.
       const lockedAccounts = await this.accountRepository.findByIdsForUpdate(userId, accountIds, tx);
       const accountMap = new Map(lockedAccounts.map((acc) => [acc.accountId, acc]));
 
@@ -319,6 +322,7 @@ export class RecordService {
         updatedAt: new Date()
       });
 
+      // An edit can move money between accounts; validate both the previous and new account set.
       const allAccountIds = [
         existing.accountId,
         existing.destinationAccountId,
@@ -372,6 +376,7 @@ export class RecordService {
         allAccountIds,
         tx
       );
+      // Replace the old record in the projected ledger to avoid counting the edit twice.
       const projectedRecords = existingRecords.map((r) =>
         r.recordId === updated.recordId ? updated : r
       );
@@ -380,6 +385,7 @@ export class RecordService {
         acc.calculateBalance(projectedRecords, '9999-12-31');
       }
 
+      // Budget alerts are evaluated for settled expenses in the current application month.
       const isTargetCurrentMonthExpense =
         updated.type === RecordType.EXPENSE &&
         !updated.isUpcoming(todayYmd) &&

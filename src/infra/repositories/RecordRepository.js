@@ -1,3 +1,5 @@
+/** Persists financial records and provides owner-scoped filtering, pagination and aggregate input for balance calculations. */
+
 import { Record } from '../../domain/Record.js';
 import { Money } from '../../domain/Money.js';
 
@@ -146,6 +148,7 @@ export class RecordRepository {
     const db = tx || this.pool;
     const conditions = ['r.user_id = $1'];
     const params = [userId];
+    // Build predicates from fixed SQL fragments while keeping filter values parameterized.
     let idx = 2;
 
     if (filter.startDate) {
@@ -184,10 +187,12 @@ export class RecordRepository {
 
     const whereClause = conditions.join(' AND ');
 
+    // SQL identifiers cannot use value placeholders, so select from fixed sort alternatives.
     const sortColumn = filter.sortBy === 'amount' ? 'r.amount' : 'r.record_date';
     const sortDirection =
       String(filter.sortDir || 'desc').toLowerCase() === 'asc' ? 'ASC' : 'DESC';
 
+    // Count all matching records before applying pagination for the returned page.
     const countRes = await db.query(
       `SELECT COUNT(*)::int AS total_count
        FROM records r

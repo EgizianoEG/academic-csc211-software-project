@@ -1,3 +1,5 @@
+/** Constructs the PostgreSQL connection pool and configures database type handling for exact amounts and dates. */
+
 import pg from 'pg';
 
 const { Pool, types } = pg;
@@ -32,6 +34,7 @@ export function createPool(config) {
     ssl
   });
 
+  // Idle connections can fail outside a query; handle the pool event to keep the process alive.
   pool.on('error', (err) => {
     console.error('[pg pool] idle client error:', err.message);
   });

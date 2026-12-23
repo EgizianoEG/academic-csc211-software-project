@@ -1,3 +1,5 @@
+/** Defines a monthly expense limit and derives spent, remaining and budget warning status using exact money arithmetic. */
+
 import { ValidationError } from './errors.js';
 import { RecordType, BudgetStatus } from './enums.js';
 import { Money } from './Money.js';

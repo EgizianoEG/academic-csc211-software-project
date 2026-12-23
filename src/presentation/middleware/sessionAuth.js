@@ -1,3 +1,5 @@
+/** Authenticates cookie-backed sessions, refreshes inactivity expiry and attaches the current user/session to requests. */
+
 import { AuthError } from '../../domain/errors.js';
 import { Session } from '../../domain/Session.js';
 
@@ -46,6 +48,7 @@ export function createSessionAuth({ sessionStore, userRepository, config = {} })
         return next(new AuthError('Authentication required.'));
       }
 
+      // Keep the server-side expiry and browser cookie lifetime aligned after valid activity.
       session.refresh(now);
       await sessionStore.save(session);
 

@@ -1,3 +1,5 @@
+/** Represents monetary amounts as signed 64-bit minor units using BigInt, with validated parsing, arithmetic and formatting. */
+
 import { ValidationError } from './errors.js';
 
 const MIN_MINOR_UNITS = -9223372036854775808n;

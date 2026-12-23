@@ -1,3 +1,5 @@
+/** Aggregates account balances, monthly and annual cash flow, expense breakdowns and budget status for reports and dashboard. */
+
 import { Money } from '../domain/Money.js';
 import { RecordType, BudgetStatus } from '../domain/enums.js';
 import { ValidationError } from '../domain/errors.js';
@@ -10,6 +12,7 @@ function buildCategoryBreakdown(expenseByCategoryMap, categoryMap, totalExpenses
       continue;
     }
     const category = categoryMap.get(categoryId);
+    // Compute tenths of a percent with integer arithmetic before converting for display.
     const percentOfTotal =
       totalExpensesMinor > 0n
         ? Number((sumMinor * 1000n) / totalExpensesMinor) / 10
@@ -23,6 +26,7 @@ function buildCategoryBreakdown(expenseByCategoryMap, categoryMap, totalExpenses
     });
   }
 
+  // Sort by exact minor units, retaining the temporary BigInt only until serialization.
   rows.sort((a, b) => {
     if (a._minor > b._minor) return -1;
     if (a._minor < b._minor) return 1;

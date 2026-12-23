@@ -1,3 +1,5 @@
+/** Unit tests CSV formatting, escaping and formula neutralization. */
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { CsvExporter } from '../../../src/infra/services/CsvExporter.js';

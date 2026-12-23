@@ -1,3 +1,5 @@
+// Declares the Azure infrastructure needed to host Netleft, including App Service, PostgreSQL, secrets, identities and monitoring.
+
 targetScope = 'resourceGroup'
 
 @description('Primary Azure region for all resources (policy-verified: polandcentral, fallback: switzerlandnorth).')
@@ -45,6 +47,7 @@ param smtpFrom string = 'Netleft <no-reply@netleft.local>'
 @description('Allowed CORS origins for the App Service Web App. Empty defaults to the Web App own origin.')
 param corsAllowedOrigins array = []
 
+// Derive stable resource names from the deployment scope so re-deployments target the same resources.
 var resourceToken = toLower(uniqueString(subscription().id, resourceGroup().id, location, environmentName))
 var managedIdentityName = 'azid${take(resourceToken, 14)}'
 var logAnalyticsName = 'azlog${take(resourceToken, 12)}'
