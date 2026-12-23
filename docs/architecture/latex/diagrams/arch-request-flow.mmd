@@ -1,0 +1,27 @@
+flowchart TB
+    REQ["1. Incoming HTTPS Request<br/>Session Cookie + Anti-CSRF Token + JSON Payload"]
+
+    subgraph MW["2. Presentation Middleware Pipeline"]
+        direction LR
+        RL["Rate Limiter<br/>100 req/min"] --> AUTH["Session Auth<br/>30-min timeout"] --> CSRF["CSRF Check"] --> VAL["Input Schema<br/>Validator"]
+    end
+
+    CTRL["3. RecordController<br/>Extract userId & DTO"]
+    SVC["4. RecordService<br/>Coordinate Expense Creation"]
+
+    subgraph TXBOX["5. TransactionManager (Atomic PostgreSQL Transaction)"]
+        direction LR
+        OWN["Verify Account &<br/>Category Ownership"] --> DOM["Record.validate()<br/>Money (BigInt) Rules"] --> SAVE["RecordRepository<br/>.save(record)"] --> BGT["BudgetService<br/>.checkStatusChange()"]
+    end
+
+    DB[("PostgreSQL<br/>Parameterized SQL")]
+    OK["6a. 201 Created JSON<br/>Saved Record + Optional Budget Alert"]
+    ERR["6b. Uniform Error Handler<br/>Rollback & JSON Error (400 / 401 / 403 / 409 / 429)"]
+
+    REQ --> RL
+    VAL --> CTRL --> SVC --> OWN
+    SAVE <--> DB
+    BGT <--> DB
+    BGT -->|"Commit"| OK
+    MW -.->|"Reject"| ERR
+    TXBOX -.->|"Rollback on failure"| ERR

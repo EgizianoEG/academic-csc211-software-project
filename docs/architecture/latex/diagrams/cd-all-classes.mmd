@@ -1,0 +1,213 @@
+classDiagram
+    direction LR
+
+    namespace Presentation {
+        class AuthController {
+            <<controller>>
+        }
+        class AccountController {
+            <<controller>>
+        }
+        class RecordController {
+            <<controller>>
+        }
+        class CategoryController {
+            <<controller>>
+        }
+        class BudgetController {
+            <<controller>>
+        }
+        class ReportController {
+            <<controller>>
+        }
+        class ExportController {
+            <<controller>>
+        }
+    }
+
+    namespace Application {
+        class AuthService {
+            <<service>>
+        }
+        class AccountService {
+            <<service>>
+        }
+        class RecordService {
+            <<service>>
+        }
+        class CategoryService {
+            <<service>>
+        }
+        class BudgetService {
+            <<service>>
+        }
+        class ReportService {
+            <<service>>
+        }
+        class ExportService {
+            <<service>>
+        }
+    }
+
+    namespace Domain {
+        class User {
+            <<entity>>
+        }
+        class Session {
+            <<entity>>
+        }
+        class ResetOtp {
+            <<entity>>
+        }
+        class LoginAttempt {
+            <<entity>>
+        }
+        class Account {
+            <<entity>>
+        }
+        class Record {
+            <<entity>>
+        }
+        class Category {
+            <<entity>>
+        }
+        class Budget {
+            <<entity>>
+        }
+        class Money {
+            <<dataType>>
+        }
+        class AccountType {
+            <<enumeration>>
+        }
+        class RecordType {
+            <<enumeration>>
+        }
+        class CategoryType {
+            <<enumeration>>
+        }
+        class BudgetStatus {
+            <<enumeration>>
+        }
+    }
+
+    namespace DataAndInfrastructure {
+        class TransactionManager {
+            <<infrastructure>>
+        }
+        class UserRepository {
+            <<repository>>
+        }
+        class ResetOtpRepository {
+            <<repository>>
+        }
+        class LoginAttemptRepository {
+            <<repository>>
+        }
+        class AccountRepository {
+            <<repository>>
+        }
+        class RecordRepository {
+            <<repository>>
+        }
+        class CategoryRepository {
+            <<repository>>
+        }
+        class BudgetRepository {
+            <<repository>>
+        }
+        class SessionStore {
+            <<infrastructure>>
+        }
+        class PasswordHasher {
+            <<infrastructure>>
+        }
+        class EmailService {
+            <<infrastructure>>
+        }
+        class CsvExporter {
+            <<infrastructure>>
+        }
+        class PdfExporter {
+            <<infrastructure>>
+        }
+    }
+
+    %% Controller -> Service dependencies
+    AuthController ..> AuthService
+    AccountController ..> AccountService
+    RecordController ..> RecordService
+    CategoryController ..> CategoryService
+    BudgetController ..> BudgetService
+    ReportController ..> ReportService
+    ExportController ..> ExportService
+
+    %% Inter-service dependencies (acyclic, 3 links)
+    AuthService ..> CategoryService : seed defaults
+    RecordService ..> BudgetService : check alerts
+    ExportService ..> ReportService : report data
+
+    %% Domain relationships (UML 2.5 composition & association)
+    User "1" *-- "0..*" Session : holds
+    User "1" *-- "0..*" ResetOtp : requests
+    User "1" *-- "0..8" Account : owns
+    User "1" *-- "1..*" Category : defines
+    Account "1" *-- "0..*" Record : primary
+    Record "0..*" --> "0..1" Account : destination
+    Category "0..1" -- "0..*" Record : classifies
+    Category "1" -- "0..1" Budget : sets limit
+
+    %% Value types and enumerations
+    Account ..> Money
+    Account ..> AccountType
+    Record ..> Money
+    Record ..> RecordType
+    Category ..> CategoryType
+    Budget ..> Money
+    Budget ..> BudgetStatus
+
+    %% Service -> Repository & Infrastructure dependencies
+    AuthService ..> UserRepository
+    AuthService ..> ResetOtpRepository
+    AuthService ..> LoginAttemptRepository
+    AuthService ..> SessionStore
+    AuthService ..> PasswordHasher
+    AuthService ..> EmailService
+    AuthService ..> TransactionManager
+
+    AccountService ..> AccountRepository
+    AccountService ..> RecordRepository
+    AccountService ..> TransactionManager
+
+    RecordService ..> RecordRepository
+    RecordService ..> AccountRepository
+    RecordService ..> CategoryRepository
+    RecordService ..> TransactionManager
+
+    CategoryService ..> CategoryRepository
+    CategoryService ..> RecordRepository
+    CategoryService ..> BudgetRepository
+    CategoryService ..> TransactionManager
+
+    BudgetService ..> BudgetRepository
+    BudgetService ..> CategoryRepository
+    BudgetService ..> RecordRepository
+
+    ReportService ..> AccountRepository
+    ReportService ..> RecordRepository
+    ReportService ..> CategoryRepository
+    ReportService ..> BudgetRepository
+
+    ExportService ..> RecordRepository
+    ExportService ..> CsvExporter
+    ExportService ..> PdfExporter
+
+    %% Repository -> Domain mapping
+    UserRepository ..> User : maps
+    ResetOtpRepository ..> ResetOtp : maps
+    LoginAttemptRepository ..> LoginAttempt : maps
+    AccountRepository ..> Account : maps
+    RecordRepository ..> Record : maps
+    CategoryRepository ..> Category : maps
+    BudgetRepository ..> Budget : maps
+    SessionStore ..> Session : persists

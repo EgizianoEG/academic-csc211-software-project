@@ -1,0 +1,61 @@
+flowchart TB
+    subgraph PRES["1. Presentation Layer (Express Routes and Controllers)"]
+        direction LR
+        MW["Middleware Pipeline<br/>RateLimit, SessionAuth, CSRF,<br/>Validation, ErrorHandler"]
+        C_AUTH["AuthController"]
+        C_ACC["AccountController"]
+        C_REC["RecordController"]
+        C_CAT["CategoryController"]
+        C_BGT["BudgetController"]
+        C_RPT["ReportController"]
+        C_EXP["ExportController"]
+    end
+
+    subgraph APP["2. Application Layer (Feature Services)"]
+        direction LR
+        S_AUTH["AuthService"]
+        S_CAT["CategoryService"]
+        S_ACC["AccountService"]
+        S_REC["RecordService"]
+        S_BGT["BudgetService"]
+        S_RPT["ReportService"]
+        S_EXP["ExportService"]
+
+        S_AUTH -->|"seed defaults"| S_CAT
+        S_REC -->|"check alerts"| S_BGT
+        S_EXP -->|"report data"| S_RPT
+    end
+
+    subgraph DOM["3. Domain Layer (Zero External Dependencies)"]
+        direction LR
+        D_AUTH["Auth Entities<br/>User, Session, ResetOtp,<br/>LoginAttempt"]
+        D_FIN["Financial Entities<br/>Account, Record, Category,<br/>Budget"]
+        D_VAL["Value Types and Enums<br/>Money (BigInt), AccountType,<br/>RecordType, CategoryType, BudgetStatus"]
+    end
+
+    subgraph INFRA["4. Data and Infrastructure Layer"]
+        direction LR
+        TX["TransactionManager"]
+        REPOS["Repositories (Ownership-Scoped SQL)<br/>User, Account, Record, Category,<br/>Budget, ResetOtp, LoginAttempt"]
+        TECH_AUTH["Auth Tech Services<br/>SessionStore, PasswordHasher,<br/>EmailService"]
+        TECH_EXP["Export Tech Services<br/>CsvExporter, PdfExporter"]
+    end
+
+    MW --> C_AUTH & C_ACC & C_REC & C_CAT & C_BGT & C_RPT & C_EXP
+    C_AUTH --> S_AUTH
+    C_ACC --> S_ACC
+    C_REC --> S_REC
+    C_CAT --> S_CAT
+    C_BGT --> S_BGT
+    C_RPT --> S_RPT
+    C_EXP --> S_EXP
+
+    S_AUTH --> D_AUTH
+    S_ACC & S_REC & S_CAT & S_BGT & S_RPT --> D_FIN
+    D_FIN --> D_VAL
+
+    S_AUTH --> TECH_AUTH
+    S_EXP --> TECH_EXP
+    S_AUTH & S_ACC & S_REC & S_CAT & S_BGT --> TX
+    S_AUTH & S_ACC & S_REC & S_CAT & S_BGT & S_RPT & S_EXP --> REPOS
+    REPOS -.->|"maps rows"| D_AUTH & D_FIN

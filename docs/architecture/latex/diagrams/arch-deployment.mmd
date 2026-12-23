@@ -1,0 +1,24 @@
+flowchart LR
+    subgraph CLIENT["Client Device"]
+        BR["Web Browser<br/>HTML, Tailwind CSS,<br/>JavaScript, Chart.js"]
+    end
+
+    subgraph CLOUD["Microsoft Azure (Deployment Trial) / Ubuntu LTS Baseline"]
+        direction TB
+        subgraph APPNODE["Application Host (Azure App Service / Linux VM)"]
+            NODE["Node.js (LTS) + Express.js<br/>REST API, Middleware,<br/>7 Feature Modules"]
+        end
+        subgraph DBNODE["Database Host (Azure Database for PostgreSQL / Local PG)"]
+            PG[("PostgreSQL<br/>BIGINT Minor Units,<br/>Versioned Migrations")]
+            BK["Automated Daily Backups<br/>14-Day Retention<br/>(<= 4h Restore Target)"]
+            PG --- BK
+        end
+    end
+
+    subgraph EXT["External Service"]
+        SMTP["External SMTP Provider<br/>Password-Reset OTPs Only"]
+    end
+
+    BR <-->|"HTTPS (TLS 1.2+)<br/>REST JSON + Cookies"| NODE
+    NODE <-->|"TLS / Parameterized SQL<br/>Connection Pool"| PG
+    NODE -->|"SMTP over TLS<br/>6-Digit OTP"| SMTP

@@ -1,0 +1,25 @@
+flowchart TB
+    subgraph MODS["Feature Modules (Presentation + Application Slices)"]
+        direction LR
+        M_AUTH["Authentication<br/>(SRS 3.1)"]
+        M_CAT["Categories<br/>(SRS 3.4)"]
+        M_ACC["Accounts<br/>(SRS 3.2)"]
+        M_REC["Records<br/>(SRS 3.3)"]
+        M_BGT["Budgets<br/>(SRS 3.5)"]
+        M_EXP["Export<br/>(SRS 3.7)"]
+        M_RPT["Reports<br/>(SRS 3.6)"]
+
+        M_AUTH -->|"seedDefaults"| M_CAT
+        M_REC -->|"checkStatusChange"| M_BGT
+        M_EXP -->|"reportData"| M_RPT
+    end
+
+    subgraph SHARED["Shared Core Packages"]
+        direction LR
+        PKG_DOM["Domain Package<br/>Entities, Money (BigInt),<br/>Enums, Business Rules<br/>(Zero External Imports)"]
+        PKG_INFRA["Data & Infrastructure Package<br/>Repositories, TransactionManager,<br/>SessionStore, PasswordHasher,<br/>EmailService, Csv/Pdf Exporters"]
+    end
+
+    M_AUTH & M_CAT & M_ACC & M_REC & M_BGT & M_RPT --> PKG_DOM
+    M_AUTH & M_CAT & M_ACC & M_REC & M_BGT & M_RPT & M_EXP --> PKG_INFRA
+    PKG_INFRA -.->|"maps domain objects"| PKG_DOM

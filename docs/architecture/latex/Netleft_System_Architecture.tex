@@ -83,7 +83,7 @@
 \fancyhf{}
 \fancyhead[L]{\small\sffamily\color{NetSlate}\textbf{Netleft}: System Architecture}
 \fancyhead[R]{\small\sffamily\color{NetSlate}\nouppercase{\leftmark}}
-\fancyfoot[L]{\small\sffamily\color{NetSlate}Version 1.0 (Design deliverable)}
+\fancyfoot[L]{\small\sffamily\color{NetSlate}Version 1.2 (Design deliverable)}
 \fancyfoot[R]{\small\sffamily\color{NetSlate}Page \thepage\ of \pageref*{LastPage}}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0.4pt}
@@ -93,10 +93,10 @@
 % --- Hyperlinks & PDF Metadata ----------------------------------------------
 \usepackage[hidelinks,plainpages=false,pdfpagelabels]{hyperref}
 \hypersetup{
-  pdftitle={Netleft: System Architecture (v1.0)},
-  pdfauthor={Netleft Team},
+  pdftitle={Netleft: System Architecture (v1.2)},
+  pdfauthor={Mostafa Ahmed, Karim Hassan, Abdulrahman Salem},
   pdfsubject={System Architecture},
-  pdfkeywords={Netleft, System Architecture, Layered Architecture, CSC211},
+  pdfkeywords={Netleft, System Architecture, Layered Architecture, Cohesion, Coupling, CSC211},
   colorlinks=true,
   linkcolor=NetNavy,
   urlcolor=NetNavy,
@@ -134,8 +134,8 @@
   colsep=8pt
 }
   Project & Netleft (Personal Finance and Expense Tracker, CSC211) \\
-  Version & 1.0 (Design deliverable) \\
-  Date & 16 December 2026 \\
+  Version & 1.2 (Design deliverable) \\
+  Date & 23 December 2026 \\
   Prepared by & {%
     \begin{tabular}[t]{@{}l@{\hspace{2em}}l@{}}
       Mostafa Ahmed     & {\color{NetSlate}320240015} \\
@@ -153,22 +153,48 @@
 
 Netleft is a browser-based application for managing personal accounts, financial records, categories, budgets, and reports. Its architecture follows a \textbf{layered} structure within a \textbf{client-server} model.
 
-The browser handles user interaction, while a single backend application enforces business rules and communicates with PostgreSQL. Inside the backend, code is organized into modules for the seven feature areas in the SRS. This modular monolith keeps development, testing, and deployment simple while keeping responsibilities separate.
+The browser handles user interaction, while a single backend application enforces business rules and communicates with PostgreSQL. Inside the backend, code is organized into seven feature modules matching the SRS. This modular monolith keeps development, testing, and deployment simple while keeping responsibilities separate.
 
-Object-oriented design models the main entities and their behavior. The accompanying document, \textit{Netleft: UML Class Diagrams}, shows this design in detail.
+Object-oriented design models the main entities and their behavior. The accompanying documents, \textit{Netleft: UML Class Diagrams} and \textit{Netleft: All-Classes Connection One-Sheet}, detail each class and map all class connections across the four layers.
 
 % --- Section 2 --------------------------------------------------------------
-\needspace{0.55\textheight}
-\section{System Architecture Diagram}
+\needspace{0.58\textheight}
+\section{System Architecture Diagrams}
+
+\subsection{Contextual Layered Overview}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.92\linewidth,height=0.58\textheight,keepaspectratio]{arch-overview.png}
-  \caption{Netleft layered client-server architecture.}
+  \includegraphics[width=0.90\linewidth,height=0.52\textheight,keepaspectratio]{arch-overview.png}
+  \caption{Netleft contextual layered client-server architecture.}
   \label{fig:arch-overview}
 \end{figure}
 
 Logically, both the browser and API form the presentation layer, though only the browser runs on the user's device. The API and the other three layers run together on the Ubuntu LTS server. PostgreSQL and the email service are accessed only by the backend, not by the browser.
+
+\needspace{0.55\textheight}
+\subsection{Internal Module and Component Connections}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.54\textheight,keepaspectratio]{arch-internal-modules.png}
+  \caption{Internal backend connections across middleware, controllers, services, repositories, and domain objects.}
+  \label{fig:arch-internal-modules}
+\end{figure}
+
+Every HTTP endpoint enters through the shared middleware pipeline and routes to one feature controller. Controllers delegate to their matching application service and never call repositories or other controllers directly. Cross-module coordination happens through three explicit, acyclic service calls: \code{AuthService} to \code{CategoryService}, \code{RecordService} to \code{BudgetService}, and \code{ExportService} to \code{ReportService}.
+
+\needspace{0.68\textheight}
+\subsection{Internal Request Lifecycle and Transaction Pipeline}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\linewidth,height=0.62\textheight,keepaspectratio]{arch-request-flow.png}
+  \caption{Internal server-side request pipeline and atomic transaction boundary for creating an expense record.}
+  \label{fig:arch-request-flow}
+\end{figure}
+
+For an authenticated write such as creating an expense, middleware enforces rate limiting, session validity, CSRF verification, and payload schema checks before controller code runs. \code{RecordController} extracts the authenticated \code{userId} and typed input DTO and calls \code{RecordService}. \code{RecordService} opens a single transaction via \code{TransactionManager}, verifies ownership of the account and category, runs \code{Record.validate()} and \code{Money} rules, persists the row through \code{RecordRepository}, and invokes \code{BudgetService.checkStatusChange()} within the same transaction. Any failure rolls back the transaction and routes to the uniform error handler.
 
 % --- Section 3 --------------------------------------------------------------
 \needspace{0.35\textheight}
@@ -189,18 +215,19 @@ Logically, both the browser and API form the presentation layer, though only the
   colsep=7pt
 }
   Layer & Responsibility \\
-  Presentation & Display pages, forms, and charts; send API requests; receive and validate requests on the server; manage session authentication, rate limiting, and HTTP responses. \\
-  Application & Handle use cases, verify resource ownership, manage database transactions, and call domain logic. \\
+  Presentation & Display pages, forms, and charts; send API requests; receive and validate requests on the server; manage session authentication, rate limiting, CSRF checks, and HTTP responses. \\
+  Application & Handle use cases, verify resource ownership, manage database transaction boundaries, coordinate cross-module calls, and invoke domain logic. \\
   Domain & Represent users, accounts, financial records, categories, budgets, and authentication entities. Define monetary arithmetic, balance calculations, and business rules independent of HTTP or PostgreSQL. \\
-  Data and infrastructure & Read and write PostgreSQL data, manage connections and migrations, store sessions, hash passwords, send OTP emails, and generate export files. \\
+  Data and infrastructure & Read and write PostgreSQL data through ownership-scoped repositories, manage connections and migrations, store sessions, hash passwords, send OTP emails, and generate export files. \\
 \end{tblr}
 
 The presentation layer calls application services, which use domain objects along with persistence and technical services. The data layer maps stored rows to domain objects. Domain logic has no dependency on controllers, database drivers, or external services.
 
 % --- Section 4 --------------------------------------------------------------
+\needspace{0.35\textheight}
 \section{Functional Modules}
 
-Each SRS feature has a corresponding application service. All services run inside the same backend rather than as separately deployed systems.
+Each SRS feature has a corresponding vertical slice (controller, application service, and dedicated persistence support). All modules run inside the same backend rather than as separately deployed systems.
 
 \begin{tblr}{
   width=\linewidth,
@@ -218,7 +245,7 @@ Each SRS feature has a corresponding application service. All services run insid
   colsep=7pt
 }
   Module & Responsibilities & SRS section \\
-  Authentication & Registration, login, logout, OTP password reset, and user deletion; create predefined categories at registration. & 3.1 \\
+  Authentication & Registration, login, logout, OTP password reset, and user deletion; trigger default category seeding at registration. & 3.1 \\
   Accounts & Create, edit, archive, and delete financial accounts; calculate balances; enforce the eight-account limit. & 3.2 \\
   Records & Add, edit, delete, filter, and paginate income, expense, and transfer records; validate amounts and reconcile affected balances. & 3.3 \\
   Categories & Manage income and expense categories; protect Other and reassign records before category deletion. & 3.4 \\
@@ -227,10 +254,114 @@ Each SRS feature has a corresponding application service. All services run insid
   Export & Generate UTF-8 CSV files from filtered records and PDF files from selected reports. & 3.7 \\
 \end{tblr}
 
-For example, when a user submits an expense, the API forwards the request to \code{RecordService}. The service checks ownership of the account and category, validates the record, saves it inside a database transaction, and checks the matching budget for a status change. Once the transaction commits, the API returns the result and any alert, and the browser updates the affected balance and record list.
-
 % --- Section 5 --------------------------------------------------------------
+\section{Cohesion and Coupling Techniques}
+
+To keep the modular monolith maintainable and testable, Netleft applies explicit cohesion and coupling controls across all layers and modules.
+
+\subsection{Cohesion Techniques}
+
+\begin{longtblr}[
+  label=none,
+  entry=none
+]{
+  width=\linewidth,
+  rowhead=1,
+  colspec={Q[l,wd=3.4cm] X[l] X[l]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  hline{2}={0.8pt,NetNavy},
+  row{even}={bg=NetTint},
+  cells={font=\small, valign=t},
+  column{1}={font=\sffamily\bfseries\footnotesize, fg=NetNavy},
+  row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+  rowsep=4.5pt,
+  colsep=6pt
+}
+  Technique & Application in Netleft & Benefit \\
+  Functional cohesion by feature module & Each of the seven SRS feature areas has its own controller and application service whose methods serve one business capability (for example, \code{BudgetService} only manages budget limits and threshold evaluation). & Changes to one feature stay local to its module and rarely require editing unrelated services. \\
+  Entity-centric domain cohesion & Business invariants live inside the domain objects that own the data: \code{Account.calculateBalance()}, \code{Budget.evaluateStatus()}, \code{Record.validate()}, and \code{ResetOtp.canBeUsed()}. & Rules are not duplicated across controllers or SQL queries and can be unit tested directly without a database. \\
+  Value object encapsulation & All exact monetary arithmetic and signed 64-bit range checks are centralized in the \code{Money} data type (\code{BigInt} minor units). & Prevents floating-point errors and keeps currency math consistent everywhere. \\
+  Single-responsibility middleware & Rate limiting, session lookup, CSRF validation, schema checking, and error formatting are separated into focused Express middleware components. & Controllers remain thin and focus only on HTTP-to-DTO translation. \\
+\end{longtblr}
+
+\subsection{Coupling Reduction Techniques}
+
+\begin{longtblr}[
+  label=none,
+  entry=none
+]{
+  width=\linewidth,
+  rowhead=1,
+  colspec={Q[l,wd=3.4cm] Q[l,wd=3.0cm] X[l]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  hline{2}={0.8pt,NetNavy},
+  row{even}={bg=NetTint},
+  cells={font=\small, valign=t},
+  column{1}={font=\sffamily\bfseries\footnotesize, fg=NetNavy},
+  row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+  rowsep=4.5pt,
+  colsep=6pt
+}
+  Technique & Coupling avoided & Implementation in Netleft \\
+  Strict layered dependency direction & Cyclic or upward dependencies & Dependencies flow downward only (Presentation to Application to Domain, and Application to Data/Infrastructure). The Domain layer imports nothing from Express, PostgreSQL, or SMTP libraries. \\
+  Data and stamp coupling at boundaries & Control coupling and HTTP leakage & Controllers translate HTTP requests into plain DTOs (\code{RecordInput}, \code{AccountInput}) and pass explicit \code{userId} values to services. Express \code{req}/\code{res} objects never cross into services or repositories. \\
+  Narrow, acyclic inter-service contracts & Tight mesh coupling between modules & Modules do not share internal state or reach into each other's controllers. Only three directed, acyclic service-to-service calls exist across the backend (Sections~5.3 and~5.4). \\
+  Repository abstraction & Direct SQL coupling in business logic & Services call repository methods (\code{findById}, \code{save}, \code{delete}) rather than constructing SQL strings. Every repository method requires \code{userId} to enforce ownership scoping at the data boundary. \\
+  Shared \code{TransactionManager} context & Ad-hoc connection coupling & Multi-step operations receive a transaction client from \code{TransactionManager} so multiple repositories share one atomic commit without exposing pool internals to domain logic. \\
+  Isolated technical adapters & Vendor lock-in in services & \code{EmailService}, \code{PasswordHasher}, \code{SessionStore}, \code{CsvExporter}, and \code{PdfExporter} wrap external libraries behind small interfaces so providers can change without editing services. \\
+\end{longtblr}
+
+\needspace{0.52\textheight}
+\subsection{Package and Module Dependency Diagram}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.48\textheight,keepaspectratio]{arch-module-dependencies.png}
+  \caption{Acyclic package and feature-module dependencies across the backend.}
+  \label{fig:arch-module-dependencies}
+\end{figure}
+
+\subsection{Cross-Module Service Dependencies}
+
+\begin{tblr}{
+  width=\linewidth,
+  rowhead=1,
+  colspec={Q[l,wd=2.5cm] Q[l,wd=2.7cm] Q[l,wd=3.5cm] X[l]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  hline{2}={0.8pt,NetNavy},
+  row{even}={bg=NetTint},
+  cells={font=\small, valign=t},
+  column{1-3}={font=\ttfamily\footnotesize},
+  column{1}={fg=NetNavy},
+  row{1}={bg=NetNavy, fg=white, font=\sffamily\bfseries\small},
+  rowsep=4.5pt,
+  colsep=6pt
+}
+  Caller & Target & Operation & Coupling type and reason \\
+  AuthService & CategoryService & seedDefaults(userId) & Data coupling inside the registration transaction. Avoids duplicating default category creation in Authentication. \\
+  RecordService & BudgetService & checkStatusChange(userId, categoryId) & Data coupling inside the expense write transaction. Keeps budget threshold rules in Budgets rather than Records. \\
+  ExportService & ReportService & getMonthlyReport / getYearlyReport & Stamp coupling (passes filter DTO). Ensures PDF exports match the exact totals computed by Reports. \\
+\end{tblr}
+
+Because these three links form a directed acyclic graph (DAG), modules can be unit tested in isolation by substituting mock collaborators or repositories.
+
+% --- Section 6 --------------------------------------------------------------
+\needspace{0.48\textheight}
 \section{Technology and Deployment}
+
+\subsection{Deployment View (Physical Architecture)}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{arch-deployment.png}
+  \caption{Runtime deployment view showing the Microsoft Azure trial and Ubuntu LTS baseline.}
+  \label{fig:arch-deployment}
+\end{figure}
+
+\subsection{Technology Stack}
 
 \begin{tblr}{
   width=\linewidth,
@@ -249,15 +380,16 @@ For example, when a user submits an expense, the API forwards the request to \co
   Component & Technology \\
   Web interface & HTML, JavaScript, Tailwind CSS, and Chart.js \\
   Backend & Node.js (LTS) with Express.js (see open issue \code{I-5}) \\
-  Database & PostgreSQL with versioned schema migrations \\
+  Database & PostgreSQL (Azure Database for PostgreSQL during trial, or local PostgreSQL on Ubuntu LTS) with versioned schema migrations \\
   Email & External SMTP provider for password-reset OTPs only \\
-  Hosting & Ubuntu LTS with HTTPS (TLS 1.2 or later) \\
+  Hosting & Microsoft Azure (deployment trial: Azure App Service or Linux VM) / Ubuntu LTS baseline, with HTTPS (TLS 1.2 or later) \\
   Communication & REST API using JSON, standard HTTP status codes, and uniform error responses \\
 \end{tblr}
 
-Using Node.js lowers delivery risk because the team already knows the language. PostgreSQL, the project scope, and all functional and nonfunctional requirements stay the same. Section~7 notes the required SRS revision.
+Using Node.js lowers delivery risk because the team already knows the language. The team is also evaluating Microsoft Azure for hosting the backend and PostgreSQL database, using managed TLS 1.2+ termination and automated daily backups while keeping the Ubuntu LTS server baseline from the SRS viable. PostgreSQL, the project scope, and all functional and nonfunctional requirements stay the same. Section~8 notes the required SRS revision and deployment trial status.
 
-% --- Section 6 --------------------------------------------------------------
+% --- Section 7 --------------------------------------------------------------
+\needspace{0.25\textheight}
 \section{Architectural Constraints}
 
 \begin{longtblr}[
@@ -279,14 +411,14 @@ Using Node.js lowers delivery risk because the team already knows the language. 
 }
   Concern & Design approach and SRS target \\
   Financial correctness & Store money in minor units using PostgreSQL \code{BIGINT} and JavaScript \code{BigInt} for exact math. Validate the signed 64-bit range on amounts and totals. Exchange monetary minor units as decimal strings in JSON to prevent precision loss. Derive balances from records, excluding upcoming records until their date arrives. (\reqid{REQ-ACC-3}, \reqid{REQ-REC-5}, \reqid{REQ-REC-8}, \reqid{BR-2}) \\
-  Transaction integrity & Use database transactions for multi-step changes such as transfers, record edits, registration, and category reassignment. Serialize or lock concurrent writes where needed to prevent inconsistent balances or limit violations. Roll back partial changes if validation fails. \\
+  Transaction integrity & Use database transactions via \code{TransactionManager} for multi-step changes such as transfers, record edits, registration, and category reassignment. Serialize or lock concurrent writes where needed to prevent inconsistent balances or limit violations. Roll back partial changes if validation fails. \\
   Security & Use HTTPS, bcrypt or Argon2 password hashes, server-managed sessions, \code{Secure}/\code{HttpOnly}/\code{SameSite=Lax} cookies, anti-CSRF tokens, input validation, parameterized queries, output escaping, and per-request ownership checks. Limit API clients to 100 requests per minute, block IPs after repeated login failures, and expire sessions after 30 minutes of inactivity. (\reqid{REQ-AUTH-3} to \reqid{6}, \reqid{NFR-SEC-1} to \reqid{5}, SRS 4.4) \\
   Performance & Use indexed queries, pagination, and database connection pooling. Target 95\% of API requests under 500 ms at 1,000 concurrent users, dashboard loading within 3 seconds under the SRS workload, and record updates visible within 1 second. Export up to 10,000 records within 10 seconds. Verify these targets with performance testing. (\reqid{NFR-PERF-1} to \reqid{3}, \reqid{REQ-EXP-3}) \\
   Reliability and safety & Back up the database daily, retain backups for 14 days, test restoration within four hours, and require confirmation before destructive actions. Target 99\% monthly availability, excluding announced maintenance. (\reqid{NFR-SAF-1} to \reqid{3}, SRS 5.4) \\
   Maintainability and usability & Separate routes, services, and data access; document the REST API; target 80\% overall automated test coverage and 90\% for balance and budget calculations. Support the SRS browser, responsive UI, and accessibility requirements. (SRS 2.4, 4.1, 5.4) \\
 \end{longtblr}
 
-% --- Section 7 --------------------------------------------------------------
+% --- Section 8 --------------------------------------------------------------
 \section{Open Issues and Working Assumptions}
 
 These items need review before the affected behavior is finalized, though they do not block the rest of the design.
@@ -310,6 +442,7 @@ These items need review before the affected behavior is finalized, though they d
 }
   Reference & Open issue & Provisional handling \\
   SRS 2.5, \code{I-5}; \code{OI-01} to \code{03} & The SRS currently permits only Java/Spring Boot or Python 3.14. & Design around Node.js and Express.js, pending approval of the SRS revision. JavaScript versus TypeScript remains open. \\
+  SRS 2.4 & The SRS specifies Ubuntu LTS hosting; the team is currently trialing deployment on Microsoft Azure. & Keep the application host-agnostic (Node.js + PostgreSQL over TLS 1.2+) so it deploys cleanly to either Azure (App Service / Linux VM + Azure Database for PostgreSQL) or a standalone Ubuntu LTS server. \\
   Appendix B.4; \reqid{REQ-REC-1} to \reqid{2} & The ERD requires a category for every record, although categories apply only to income and expenses. & Require a matching category for income and expenses; leave it empty for transfers. \\
   \reqid{REQ-ACC-4}, \reqid{BR-2} & Deleting either account in a transfer has undefined effects on the transfer and the surviving account's balance. & Do not automatically delete or convert transfers. Until a policy is agreed, block deletion of accounts with linked transfers and offer archiving instead. \\
   \reqid{REQ-CAT-3}, \reqid{REQ-BGT-1} & Category deletion does not define what happens to its budget, including reassignment to a category that already has one. & Keep budgets independent of category deletion; block deleting a category that still has a budget until a policy is agreed (the user can delete the budget first). \\

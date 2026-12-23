@@ -1,0 +1,111 @@
+% !TEX program = lualatex
+% ============================================================================
+% Netleft: All-Classes Connection One-Sheet (Single A4 Page)
+% Styled to match Netleft SRS (v1.0) and Architecture Deliverables
+% Compilable with LuaLaTeX (recommended), XeLaTeX, or pdfLaTeX.
+% ============================================================================
+\documentclass[10pt,a4paper,oneside]{article}
+
+% --- Engine & Font Setup ----------------------------------------------------
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \usepackage[scaled=0.92]{helvet}
+  \usepackage{inconsolata}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Latin Modern Roman}
+  \setsansfont{Latin Modern Sans}
+  \setmonofont{Latin Modern Mono}[Scale=0.9]
+\fi
+
+% --- Compact Single-Page A4 Geometry ----------------------------------------
+\usepackage[
+  a4paper,
+  top=1.15cm,
+  bottom=1.15cm,
+  left=1.15cm,
+  right=1.15cm
+]{geometry}
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+% --- Colors (Consistent with Netleft SRS Palette) ---------------------------
+\usepackage[dvipsnames,table]{xcolor}
+\definecolor{NetNavy}{HTML}{1E3A5F}
+\definecolor{NetSlate}{HTML}{475569}
+\definecolor{NetDark}{HTML}{111827}
+\definecolor{NetTint}{HTML}{F4F7FA}
+\definecolor{NetBorder}{HTML}{CBD5E1}
+
+% --- Tables & Graphics ------------------------------------------------------
+\usepackage{tabularray}
+\UseTblrLibrary{booktabs,varwidth}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+
+% --- Hyperlinks & PDF Metadata ----------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Netleft: All-Classes Connection One-Sheet (v1.1)},
+  pdfauthor={Mostafa Ahmed, Karim Hassan, Abdulrahman Salem},
+  pdfsubject={UML Class Diagram One-Sheet},
+  pdfkeywords={Netleft, UML 2.5, Class Diagram, One-Sheet, CSC211},
+  colorlinks=true,
+  linkcolor=NetNavy,
+  urlcolor=NetNavy
+}
+
+\pagestyle{empty}
+
+\begin{document}
+
+% --- Compact Header Banner --------------------------------------------------
+\begin{tblr}{
+  width=\linewidth,
+  colspec={X[l] Q[r,wd=7.4cm]},
+  hline{1}={2pt,NetNavy},
+  hline{2}={0.6pt,NetBorder},
+  rowsep=2pt,
+  colsep=2pt,
+  cells={valign=m}
+}
+  {\sffamily\bfseries\Large\color{NetNavy} Netleft: All-Classes Connection One-Sheet \\
+   \footnotesize\sffamily\color{NetSlate} Personal Finance and Expense Tracker (CSC211) \quad|\quad UML 2.5 System-Wide Class Map} &
+  {\sffamily\footnotesize\color{NetDark}
+    \textbf{Version 1.1} \quad|\quad 23 December 2026 \\
+    \color{NetSlate} Mostafa Ahmed (320240015), Karim Hassan (320240020), Abdulrahman Salem (320240133)
+  } \\
+\end{tblr}
+
+\vspace{4pt}
+
+% --- Main All-Classes Diagram -----------------------------------------------
+\begin{center}
+  \includegraphics[width=\linewidth,height=0.77\textheight,keepaspectratio]{cd-all-classes.png}
+\end{center}
+
+\vspace{2pt}
+
+% --- Compact Bottom Legend & Coupling Summary -------------------------------
+\begin{tblr}{
+  width=\linewidth,
+  colspec={Q[l,wd=2.7cm] X[l] Q[l,wd=2.8cm] X[l]},
+  hlines={NetBorder},
+  hline{1,Z}={1pt,NetNavy},
+  column{1,3}={font=\sffamily\bfseries\scriptsize, fg=NetNavy, bg=NetTint},
+  column{2,4}={font=\scriptsize, fg=NetDark},
+  rowsep=3pt,
+  colsep=5pt,
+  cells={valign=m}
+}
+  UML 2.5 Links & Filled diamond = composition (exclusive ownership); solid line/open arrow = association/navigability; dashed open arrow = dependency. &
+  Layer Counts & 40 classes total: 7 Controllers, 7 Services, 8 Entities, 1 DataType (\texttt{Money}), 4 Enumerations, 7 Repositories, 6 Infrastructure services. \\
+  Cohesion & Functional cohesion per SRS feature module; domain invariants inside entities; currency math centralized in \texttt{Money}. &
+  Coupling Control & Strictly acyclic downward flow; Domain has zero external imports; only 3 inter-service calls (\texttt{Auth->Category}, \texttt{Record->Budget}, \texttt{Export->Report}). \\
+\end{tblr}
+
+\end{document}
