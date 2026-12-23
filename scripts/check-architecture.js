@@ -1,3 +1,5 @@
+/** Checks backend import dependencies against the four-layer architecture and the allowed cross-service links, failing the command on violations. */
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,6 +39,7 @@ function walkJsFiles(dir, excludedDirNames = new Set(['public', 'node_modules'])
 }
 
 function stripComments(source) {
+  // Ignore commented examples so they do not count as active dependencies.
   return source
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\/\/.*$/gm, '');

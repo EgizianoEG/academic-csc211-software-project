@@ -71,7 +71,7 @@ npm run build:css
 ## Tests and checks
 
 ```powershell
-npm test            # unit + integration tests with coverage thresholds
+npm test            # architecture checks, unit + integration tests, and coverage thresholds
 npm run test:unit
 npm run test:int
 npm run lint:arch   # verifies layer boundaries and the three allowed service links

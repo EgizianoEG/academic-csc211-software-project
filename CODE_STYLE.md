@@ -61,7 +61,7 @@ Presentation (src/presentation/) ──► Application (src/application/) ──
 4. **Data & Infrastructure (`src/infra/`):**
    - Repositories map PostgreSQL rows to/from Domain entities and **MUST NOT import** Application services or Presentation modules.
 
-A lightweight automated check (`scripts/check-architecture.js`, wired into `npm test` / `npm run lint:arch`) parses static/dynamic ESM `import` statements across `src/` to verify these layer/DAG rules and also fails if any `require(` or `module.exports` usage appears.
+A lightweight automated check (`scripts/check-architecture.js`, wired into `npm test` / `npm run lint:arch`) parses static/dynamic ESM `import` statements across the backend to verify these layer/DAG rules.
 
 ---
 
@@ -154,7 +154,7 @@ Error messages returned to the browser must be plain, helpful language and never
 
 ## 9. Testing Standards
 
-- **Runner & coverage:** Built-in `node --test` (`node:test` + `node:assert/strict`) executed via `node scripts/run-tests.js` under `c8` with a post-run coverage-summary check (`scripts/check-coverage.js`) through a single command: `npm test`.
+- **Runner & coverage:** Built-in `node --test` (`node:test` + `node:assert/strict`) discovers `*.test.js` files. `npm test` runs architecture checks, tests under `c8` with overall coverage thresholds, and `scripts/check-coverage.js` to enforce critical-file thresholds.
 - **Targets (`Netleft_System_Architecture.md` Section 7):**
   - Overall codebase coverage: **>= 80%**
   - Balance and budget calculation modules (`src/domain/Money.js`, `src/domain/Account.js`, `src/domain/Budget.js`, `src/domain/Record.js`, `src/application/BudgetService.js`): **>= 90%**

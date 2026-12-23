@@ -12,9 +12,9 @@
     "migrate": "node scripts/migrate.js",
     "build:css": "tailwindcss -i src/public/css/tailwind.input.css -o src/public/css/tailwind.css --minify",
     "lint:arch": "node scripts/check-architecture.js",
-    "test:unit": "node scripts/run-tests.js unit",
-    "test:int": "node scripts/run-tests.js integration",
-    "test": "c8 --reporter=text --reporter=json-summary --check-coverage --lines 80 --functions 80 --branches 75 node scripts/run-tests.js && node scripts/check-coverage.js"
+    "test:unit": "node --test \"test/unit/**/*.test.js\"",
+    "test:int": "node --test \"test/integration/**/*.test.js\"",
+    "test": "npm run lint:arch && c8 --reporter=text --reporter=json-summary --check-coverage --lines 80 --functions 80 --branches 75 node --test \"test/**/*.test.js\" && node scripts/check-coverage.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

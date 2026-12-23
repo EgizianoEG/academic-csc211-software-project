@@ -1,3 +1,5 @@
+/** Enforces 90% line and function coverage for critical finance modules using c8's coverage summary; c8 handles overall coverage. */
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -5,7 +7,6 @@ import { fileURLToPath } from 'node:url';
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_SUMMARY_PATH = path.join(ROOT_DIR, 'coverage', 'coverage-summary.json');
 
-const OVERALL_THRESHOLD = 80;
 const CRITICAL_THRESHOLD = 90;
 const CRITICAL_FILES = [
   'src/domain/Money.js',
@@ -20,6 +21,7 @@ function normalizePath(p) {
 }
 
 function findEntryBySuffix(summary, relativePath) {
+  // Coverage reports can contain absolute paths or platform-specific path separators.
   const targetSuffix = normalizePath(relativePath);
   for (const [key, value] of Object.entries(summary)) {
     if (key === 'total') {
@@ -41,28 +43,8 @@ function main() {
   }
 
   const summary = JSON.parse(fs.readFileSync(summaryPath, 'utf8'));
-  const total = summary.total || {};
-  const totalLines = Number(total.lines?.pct ?? 0);
-  const totalFuncs = Number(total.functions?.pct ?? 0);
-  const totalBranches = Number(total.branches?.pct ?? 0);
-
   const failures = [];
   const rows = [];
-
-  rows.push({
-    target: 'OVERALL',
-    lines: totalLines,
-    functions: totalFuncs,
-    branches: totalBranches,
-    required: OVERALL_THRESHOLD,
-    ok: totalLines >= OVERALL_THRESHOLD && totalFuncs >= OVERALL_THRESHOLD
-  });
-
-  if (totalLines < OVERALL_THRESHOLD || totalFuncs < OVERALL_THRESHOLD) {
-    failures.push(
-      `Overall coverage below ${OVERALL_THRESHOLD}% (lines: ${totalLines.toFixed(2)}%, functions: ${totalFuncs.toFixed(2)}%)`
-    );
-  }
 
   for (const relFile of CRITICAL_FILES) {
     const entry = findEntryBySuffix(summary, relFile);
@@ -100,7 +82,7 @@ function main() {
     }
   }
 
-  console.log('\nCoverage Threshold Summary:');
+  console.log('\nCritical File Coverage Threshold Summary:');
   console.log('Target'.padEnd(36) + 'Lines'.padStart(9) + 'Funcs'.padStart(9) + 'Branch'.padStart(9) + 'Min'.padStart(7) + '  Status');
   console.log('-'.repeat(78));
   for (const r of rows) {
@@ -123,7 +105,7 @@ function main() {
     process.exit(1);
   }
 
-  console.log('All coverage thresholds passed.');
+  console.log('All critical file coverage thresholds passed.');
 }
 
 main();
