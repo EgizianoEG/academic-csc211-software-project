@@ -1,6 +1,11 @@
 /** Bootstraps the browser application, coordinates navigation, authentication state, dialogs and feature view lifecycles. */
 
-import { apiRequest, setUnauthorizedHandler } from './api.js';
+import {
+  apiRequest,
+  initFormValidationAria,
+  installValidationAriaSync,
+  setUnauthorizedHandler
+} from './api.js';
 import {
   clearAuthSession,
   escapeHtml,
@@ -169,6 +174,7 @@ function closeModal() {
 function openFormModal(title, bodyHtml) {
   appModalTitle.textContent = title;
   appModalBody.innerHTML = bodyHtml;
+  initFormValidationAria(appModalBody);
   appModal.returnValue = '';
   if (!appModal.open) {
     appModal.showModal();
@@ -419,6 +425,7 @@ async function navigate(route, options = {}) {
 
   if (!isAuth) {
     renderAuthView(mainContent, ctx);
+    initFormValidationAria(mainContent);
     return;
   }
 
@@ -445,6 +452,7 @@ async function navigate(route, options = {}) {
       await renderDashboardView(mainContent, ctx);
       break;
   }
+  initFormValidationAria(mainContent);
 }
 
 async function handleLogout() {
@@ -558,6 +566,7 @@ async function bootstrap() {
   });
 
   bindChromeEvents();
+  installValidationAriaSync(document);
 
   const initialHash = window.location.hash.replace(/^#/, '');
   try {

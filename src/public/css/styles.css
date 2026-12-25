@@ -627,6 +627,11 @@ input:disabled,
   border-radius: var(--nl-radius-sm);
 }
 
+:is(.nl-input, .nl-select, .nl-textarea):user-valid {
+  border-color: var(--nl-primary);
+}
+
+:is(.nl-input, .nl-select, .nl-textarea):user-invalid,
 .nl-input[aria-invalid="true"],
 .nl-select[aria-invalid="true"],
 .nl-textarea[aria-invalid="true"] {
@@ -739,8 +744,11 @@ input:disabled,
 
 /* Responsive Data Table */
 .nl-table-wrap {
-  overflow-x: auto;
+  width: 100%;
+  overflow: auto;
   max-width: 100%;
+  max-block-size: min(560px, 75dvh);
+  container-type: inline-size;
   border: 1px solid var(--nl-border);
   border-radius: var(--nl-radius);
   background: var(--nl-surface);
@@ -751,6 +759,12 @@ input:disabled,
   border-collapse: collapse;
   text-align: left;
   font-size: 0.9375rem;
+}
+
+.nl-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
 }
 
 .nl-table th,
@@ -772,7 +786,62 @@ input:disabled,
   border-bottom: 0;
 }
 
+@container (width < 600px) {
+  .nl-table-responsive thead {
+    display: none;
+  }
+
+  .nl-table-responsive,
+  .nl-table-responsive tbody,
+  .nl-table-responsive tr,
+  .nl-table-responsive td {
+    display: block;
+    width: 100%;
+  }
+
+  .nl-table-responsive tr {
+    border-bottom: 1px solid var(--nl-border);
+    padding: 0.75rem 0.875rem;
+  }
+
+  .nl-table-responsive tr:last-child {
+    border-bottom: 0;
+  }
+
+  .nl-table-responsive td {
+    border-bottom: 0;
+    padding: 0.25rem 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    text-align: right;
+  }
+
+  .nl-table-responsive td::before {
+    content: attr(data-label);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--nl-text-muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .nl-table-responsive td[data-label="Actions"] {
+    justify-content: flex-end;
+    padding-top: 0.5rem;
+  }
+
+  .nl-table-responsive td[data-label="Actions"]::before {
+    display: none;
+  }
+}
+
 @media (max-width: 767px) {
+  .nl-table-wrap:has(.nl-table-responsive) {
+    max-block-size: none;
+  }
+
   .nl-table-responsive thead {
     display: none;
   }

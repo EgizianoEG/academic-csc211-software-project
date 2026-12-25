@@ -116,18 +116,18 @@ export function renderSettingsView(container, ctx) {
             <form id="settings-pw-form" class="space-y-3" novalidate>
               <div class="nl-field">
                 <label for="set-otp" class="nl-label">6-digit OTP</label>
-                <input id="set-otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="nl-input tabular-nums" placeholder="6-digit code" required>
-                <span class="nl-field-error" data-error-for="otp" hidden></span>
+                <input id="set-otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="\\d{6}" maxlength="6" class="nl-input tabular-nums" placeholder="6-digit code" enterkeyhint="next" data-error="set-otp-error" required>
+                <span id="set-otp-error" class="nl-field-error" data-error-for="otp" hidden></span>
               </div>
               <div class="nl-field">
                 <label for="set-new-pw" class="nl-label">New password</label>
-                <input id="set-new-pw" name="newPassword" type="password" autocomplete="new-password" minlength="8" class="nl-input" required>
-                <span class="nl-help-text">At least 8 characters, with at least 1 letter and 1 digit.</span>
-                <span class="nl-field-error" data-error-for="newPassword" hidden></span>
+                <span id="set-pw-help" class="nl-help-text">At least 8 characters, with at least 1 letter and 1 digit.</span>
+                <input id="set-new-pw" name="newPassword" type="password" autocomplete="new-password" minlength="8" pattern="(?=.*[A-Za-z])(?=.*\\d).{8,}" enterkeyhint="next" aria-describedby="set-pw-help" data-error="set-new-pw-error" class="nl-input" required>
+                <span id="set-new-pw-error" class="nl-field-error" data-error-for="newPassword" hidden></span>
               </div>
               <div class="nl-field">
                 <label for="set-confirm-pw" class="nl-label">Confirm new password</label>
-                <input id="set-confirm-pw" name="confirmPassword" type="password" autocomplete="new-password" class="nl-input" required>
+                <input id="set-confirm-pw" name="confirmPassword" type="password" autocomplete="new-password" enterkeyhint="done" class="nl-input" required>
               </div>
               <button type="submit" id="settings-pw-submit" class="nl-btn nl-btn-primary w-full">Update password</button>
             </form>
@@ -146,11 +146,11 @@ export function renderSettingsView(container, ctx) {
             <form id="settings-delete-form" class="space-y-3" novalidate>
               <div class="nl-field">
                 <label for="del-confirm-phrase" class="nl-label">Type DELETE to confirm</label>
-                <input id="del-confirm-phrase" name="confirmPhrase" type="text" autocomplete="off" class="nl-input" placeholder="DELETE" required>
+                <input id="del-confirm-phrase" name="confirmPhrase" type="text" autocomplete="off" enterkeyhint="next" class="nl-input" placeholder="DELETE" required>
               </div>
               <div class="nl-field">
                 <label for="del-password" class="nl-label">Current password</label>
-                <input id="del-password" name="password" type="password" autocomplete="current-password" class="nl-input" required>
+                <input id="del-password" name="password" type="password" autocomplete="current-password" enterkeyhint="done" class="nl-input" required>
               </div>
               <button type="submit" id="settings-del-submit" class="nl-btn nl-btn-danger w-full">Permanently delete my account</button>
             </form>

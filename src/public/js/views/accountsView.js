@@ -228,9 +228,9 @@ function openAccountFormModal(account, ctx, onSaved) {
     : `
       <div class="nl-field">
         <label for="acc-opening-balance" class="nl-label">Opening balance (${escapeHtml(getUserCurrency())})</label>
-        <input id="acc-opening-balance" name="openingBalance" type="text" inputmode="decimal" class="nl-input tabular-nums" value="0.00" placeholder="0.00" required>
-        <span class="nl-help-text">May be positive, zero, or negative (for example, -250.00 for a card balance).</span>
-        <span class="nl-field-error" data-error-for="openingBalance" hidden></span>
+        <input id="acc-opening-balance" name="openingBalance" type="text" inputmode="decimal" class="nl-input tabular-nums" value="0.00" placeholder="0.00" enterkeyhint="done" aria-describedby="acc-opening-balance-help" data-error="acc-opening-balance-error" required>
+        <span id="acc-opening-balance-help" class="nl-help-text">May be positive, zero, or negative (for example, -250.00 for a card balance).</span>
+        <span id="acc-opening-balance-error" class="nl-field-error" data-error-for="openingBalance" hidden></span>
       </div>
     `;
 
@@ -240,17 +240,17 @@ function openAccountFormModal(account, ctx, onSaved) {
 
       <div class="nl-field">
         <label for="acc-name" class="nl-label">Account name</label>
-        <input id="acc-name" name="name" type="text" maxlength="50" class="nl-input" value="${escapeHtml(account?.name || '')}" placeholder="For example, Main Checking" required autofocus>
-        <span class="nl-help-text">1 to 50 characters, unique across your accounts.</span>
-        <span class="nl-field-error" data-error-for="name" hidden></span>
+        <input id="acc-name" name="name" type="text" maxlength="50" class="nl-input" value="${escapeHtml(account?.name || '')}" placeholder="For example, Main Checking" enterkeyhint="next" aria-describedby="acc-name-help" data-error="acc-name-error" required autofocus>
+        <span id="acc-name-help" class="nl-help-text">1 to 50 characters, unique across your accounts.</span>
+        <span id="acc-name-error" class="nl-field-error" data-error-for="name" hidden></span>
       </div>
 
       <div class="nl-field">
         <label for="acc-type" class="nl-label">Account type</label>
-        <select id="acc-type" name="type" class="nl-select" required>
+        <select id="acc-type" name="type" class="nl-select" data-error="acc-type-error" required>
           ${typeOptions}
         </select>
-        <span class="nl-field-error" data-error-for="type" hidden></span>
+        <span id="acc-type-error" class="nl-field-error" data-error-for="type" hidden></span>
       </div>
 
       ${openingFieldHtml}

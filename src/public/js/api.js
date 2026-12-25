@@ -149,6 +149,102 @@ export async function downloadExportFile(path, fallbackFilename) {
   return filename;
 }
 
+const clientFlaggedFields = new WeakSet();
+const installedValidationRoots = new WeakSet();
+
+/**
+ * Add or remove the field's error message id from aria-describedby while preserving hint ids.
+ * @param {HTMLElement} el
+ * @param {boolean} shown
+ */
+function linkError(el, shown) {
+  const errorId = el?.dataset?.error;
+  if (!errorId) return;
+  const ids = (el.getAttribute('aria-describedby') || '')
+    .split(/\s+/)
+    .filter((id) => id && id !== errorId);
+  if (shown) {
+    ids.push(errorId);
+  }
+  if (ids.length > 0) {
+    el.setAttribute('aria-describedby', ids.join(' '));
+  } else {
+    el.removeAttribute('aria-describedby');
+  }
+}
+
+/**
+ * Sync aria-invalid and aria-describedby with :user-invalid without overwriting server errors.
+ * @param {EventTarget|null} el
+ */
+export function syncFieldAria(el) {
+  if (!el || typeof el.matches !== 'function' || !el.matches('input, select, textarea')) return;
+  let invalid = false;
+  try {
+    invalid = el.matches(':user-invalid');
+  } catch {
+    return;
+  }
+
+  if (invalid) {
+    el.setAttribute('aria-invalid', 'true');
+    linkError(el, true);
+    clientFlaggedFields.add(el);
+  } else if (clientFlaggedFields.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+    el.setAttribute('aria-invalid', 'false');
+    linkError(el, false);
+    clientFlaggedFields.delete(el);
+  }
+}
+
+/**
+ * Initialize aria-invalid="false" on form controls inside a freshly mounted view or modal.
+ * @param {ParentNode} [root=document]
+ */
+export function initFormValidationAria(root = document) {
+  if (!root || typeof root.querySelectorAll !== 'function') return;
+  for (const el of root.querySelectorAll('input, select, textarea')) {
+    syncFieldAria(el);
+  }
+}
+
+/**
+ * Install delegated blur/input/change/invalid/reset listeners to keep ARIA validation state synced.
+ * @param {Document|HTMLElement} [root=document]
+ */
+export function installValidationAriaSync(root = document) {
+  if (!root || installedValidationRoots.has(root)) return;
+  installedValidationRoots.add(root);
+
+  initFormValidationAria(root);
+
+  root.addEventListener('blur', (event) => syncFieldAria(event.target), true);
+  root.addEventListener('input', (event) => {
+    const target = event.target;
+    if (
+      target &&
+      typeof target.hasAttribute === 'function' &&
+      (target.hasAttribute('aria-invalid') || clientFlaggedFields.has(target))
+    ) {
+      syncFieldAria(target);
+    }
+  });
+  root.addEventListener('change', (event) => syncFieldAria(event.target), true);
+  root.addEventListener('invalid', (event) => syncFieldAria(event.target), true);
+  root.addEventListener(
+    'reset',
+    (event) => {
+      const form = event.target;
+      setTimeout(() => {
+        for (const el of form?.elements || []) {
+          syncFieldAria(el);
+        }
+      });
+    },
+    true
+  );
+}
+
 /**
  * Map API validation error details onto form field error slots.
  * @param {HTMLElement} formEl
@@ -161,7 +257,17 @@ export function applyFormErrors(formEl, err) {
     el.hidden = true;
   }
   for (const input of formEl.querySelectorAll('[aria-invalid="true"]')) {
-    input.removeAttribute('aria-invalid');
+    let isClientInvalid = false;
+    try {
+      isClientInvalid = input.matches(':user-invalid');
+    } catch {
+      isClientInvalid = false;
+    }
+    if (!isClientInvalid) {
+      input.setAttribute('aria-invalid', 'false');
+      linkError(input, false);
+      clientFlaggedFields.delete(input);
+    }
   }
 
   if (err instanceof ApiError && err.details.length > 0) {
@@ -176,6 +282,11 @@ export function applyFormErrors(formEl, err) {
       }
       if (fieldEl) {
         fieldEl.setAttribute('aria-invalid', 'true');
+        clientFlaggedFields.delete(fieldEl);
+        if (slot?.id) {
+          fieldEl.dataset.error = slot.id;
+        }
+        linkError(fieldEl, true);
         if (!firstInvalid) firstInvalid = fieldEl;
       }
     }

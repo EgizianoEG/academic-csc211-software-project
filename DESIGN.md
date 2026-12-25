@@ -25,13 +25,15 @@ Netleft is implemented as a **layered modular monolith** in plain JavaScript (`N
 ├── scripts/
 │   ├── migrate.js                             # CLI migration runner
 │   ├── deploy-azure.ps1                       # Idempotent Azure deployment helper
-│   └── check-architecture.js                  # Enforces 4-layer & 3-link DAG import rules
+│   ├── check-architecture.js                  # Enforces 4-layer & 3-link DAG import rules
+│   └── check-coverage.js                      # Enforces >=90% line/function coverage on critical finance modules
 ├── src/
 │   ├── app.js                                 # Dependency wiring + Express app factory
 │   ├── server.js                              # Entrypoint: config, migration check, HTTP listen
 │   ├── config/
 │   │   └── env.js                             # Validated runtime configuration
 │   ├── domain/                                # Layer 3: Zero external imports
+│   │   ├── index.js                           # Barrel re-export for domain entities, enums, and errors
 │   │   ├── errors.js
 │   │   ├── enums.js
 │   │   ├── Money.js
@@ -99,26 +101,29 @@ Netleft is implemented as a **layered modular monolith** in plain JavaScript (`N
 │   └── public/                                # Layer 1 (Client): Browser UI
 │       ├── index.html
 │       ├── css/
-│       │   └── app.css
+│       │   ├── styles.css                     # Authoritative Netleft theme, layout, and component styles
+│       │   ├── tailwind.css                   # Compiled Tailwind CSS v4 utilities (npm run build:css)
+│       │   └── tailwind.input.css             # Tailwind CSS v4 source entry (utilities only, no preflight)
 │       └── js/
-│           ├── app.js
 │           ├── api.js
-│           ├── format.js
+│           ├── app.js
 │           ├── charts.js
-│           ├── store.js
-│           ├── i18n/en.js
+│           ├── money.js
+│           ├── state.js
 │           └── views/
-│               ├── landingView.js
-│               ├── authViews.js
-│               ├── dashboardView.js
 │               ├── accountsView.js
-│               ├── recordsView.js
-│               ├── categoriesView.js
+│               ├── authView.js
 │               ├── budgetsView.js
+│               ├── categoriesView.js
+│               ├── dashboardView.js
+│               ├── recordsView.js
 │               ├── reportsView.js
 │               └── settingsView.js
 └── test/
     ├── unit/
+    │   ├── domain/
+    │   ├── application/
+    │   └── infra/
     └── integration/
 ```
 
@@ -154,12 +159,13 @@ Netleft is implemented as a **layered modular monolith** in plain JavaScript (`N
 | Password Hashing | `bcryptjs@^3.0.3` | Pure JS | Zero native C++ build toolchain needed on Windows or Azure Linux; meets `REQ-AUTH-3`. |
 | Email (OTP) | `nodemailer@^11.1.0` | `>= 20.0.0` | Standard SMTP TLS transport for password-reset OTPs (`REQ-AUTH-4`, `I-3`). |
 | PDF Generation | `pdfkit@^0.21.0` | Pure JS | Pure JS PDF generation (resolves `I-6`/`OI-06`); no headless Chromium dependency on Azure B1. |
-| Security Headers | `helmet@^9.0.0` | `>= 22.0.0` | Standard HTTP security headers with explicit CSP allowing Tailwind CDN (`https://cdn.tailwindcss.com`) and `'unsafe-inline'` styles. |
+| Security Headers | `helmet@^9.0.0` | `>= 22.0.0` | Standard HTTP security headers with explicit CSP (`scriptSrc: ["'self'"]`, `styleSrc: ["'self'", "'unsafe-inline'"]` in `src/app.js`) matching locally compiled `/css/tailwind.css` and `/vendor/chart.umd.js`. |
+| CSS Build (Dev) | `@tailwindcss/cli@^4.3.5` + `tailwindcss@^4.3.5` | `>= 20` | Compiles `src/public/css/tailwind.input.css` to `src/public/css/tailwind.css` via `npm run build:css` (zero external CDN scripts). |
 | Charting | `chart.js@^4.6.3` | Pure JS / UMD | Installed locally and served at `/vendor/chart.umd.js` under `script-src 'self'` (zero external CDN runtime failure). |
 | Cookies | `cookie-parser@^1.4.7` | `>= 0.8.0` | Parses `HttpOnly` session cookie. |
 | Rate Limiting | `express-rate-limit@^8.7.6` | `>= 16` | Enforces 100 req/min API limit (`429`). |
 | Env Config | `dotenv@^18.0.10` | `>= 12` | Loads `.env` in local development. |
-| Testing & Coverage | `node:test` + `c8@^12.0.0` | `v24.1.0` | Built-in Node test runner with V8 coverage thresholds (`>=80%` overall, `>=90%` balance/budget). |
+| Testing & Coverage | `node --test "test/**/*.test.js"` + `c8@^12.0.0` + `scripts/check-coverage.js` | `v24.1.0` | Built-in Node test runner with V8 coverage thresholds (`>=80%` overall lines/functions, `>=75%` branches, `>=90%` balance/budget modules). |
 
 ---
 
@@ -266,7 +272,7 @@ All monetary values are stored as PostgreSQL `BIGINT` in minor units (1/100th of
 ### 5.1 Cross-Cutting Conventions
 
 - **Base path:** `/api/v1` (plus `GET /api/v1/health` returning `200 { status: "ok", db: "connected", appDate: "YYYY-MM-DD" }`, exempted from rate limiting).
-- **Monetary JSON format:** **Minor-unit integer decimal strings** (`BigInt.prototype.toString(10)`, e.g., `"12550"` for `$125.50`, `"-1000"` for `-$10.00`, `"0"` for `$0.00`). Human-readable major-unit conversion (`"125.50"`) happens at the browser UI input/display boundary (using pure integer string math, never float math), `CsvExporter`, and `PdfExporter`. Chart.js converts minor-unit strings to major-unit values (`Number(minorUnits) / 100`) strictly inside the chart rendering adapter (`src/public/js/charts.js`).
+- **Monetary JSON format:** **Minor-unit integer decimal strings** (`BigInt.prototype.toString(10)`, e.g., `"12550"` for `$125.50`, `"-1000"` for `-$10.00`, `"0"` for `$0.00`). Human-readable major-unit conversion (`"125.50"`) happens at the browser UI input/display boundary (using pure integer string math, never float math), `CsvExporter`, and `PdfExporter`. Chart.js converts minor-unit strings to major-unit values (`Number(minorUnits) / 100`) strictly inside the chart rendering adapter (`src/public/js/money.js` `minorToChartNumber` called by `src/public/js/charts.js`).
 - **Session cookie:** `netleft_sid` (`HttpOnly`, `SameSite=Lax`, `Secure` when `COOKIE_SECURE=true`, 30-min sliding inactivity expiry).
 - **CSRF header:** Authenticated state-changing endpoints (`POST`, `PUT`, `PATCH`, `DELETE`) require `X-CSRF-Token` matching `session.csrfToken` (`403 CSRF_INVALID` if missing/wrong).
 - **Rate limit:** 100 requests/min per IP across `/api/v1/*` except `GET /api/v1/health` (`429 RATE_LIMIT_EXCEEDED`).
@@ -329,6 +335,8 @@ All monetary values are stored as PostgreSQL `BIGINT` in minor units (1/100th of
 > **Design Read:** Reading this as: personal finance ledger and spending workspace for everyday individuals, in a crisp editorial-ledger visual language, dial **ENERGY 2 / RHYTHM 2 / MOTION 1**.
 
 ### 6.1 Visual Identity & Purpose Decisions (`R-01`, `R-20`, `R-29`, `R-31`)
+
+- **Local Styling & CSP Delivery:** Browser views combine locally compiled Tailwind CSS v4 utilities (`src/public/css/tailwind.css` built from `src/public/css/tailwind.input.css` via `npm run build:css` using `@tailwindcss/cli@^4.3.5` and `tailwindcss@^4.3.5`, without preflight) and the authoritative custom theme/layout stylesheet (`src/public/css/styles.css`), plus local `/vendor/chart.umd.js`, conforming to `helmet` CSP `scriptSrc: ["'self'"]` and `styleSrc: ["'self'", "'unsafe-inline'"]` in `src/app.js` with zero external CDN requests.
 
 - **Palette (2 core colors + 1 accent + neutrals, all WCAG AA verified):**
   - *Light Theme:* Surface `#F8FAFC`, Card `#FFFFFF`, Border `#CBD5E1`, Primary Text `#0F172A` (17.4:1), Secondary Text `#475569` (7.1:1), Primary Core (Deep Pine) `#0F5132` with white text (9.3:1), Secondary Core (Slate Ink) `#1E293B`, Deliberate Accent (Warm Amber, used only for warning/focus highlights and key CTA badges) `#B45309` (5.0:1 on white) / `#FEF3C7` surface with `#78350F` text (8.8:1). Semantic Danger `#991B1B` on `#FEE2E2` (7.2:1).

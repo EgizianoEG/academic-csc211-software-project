@@ -231,12 +231,12 @@ function openBudgetModal(existingBudget, selectableCategories, ctx, onSaved) {
     : `
       <div class="nl-field">
         <label for="bgt-category" class="nl-label">Expense category</label>
-        <select id="bgt-category" name="categoryId" class="nl-select" required>
+        <select id="bgt-category" name="categoryId" class="nl-select" data-error="bgt-category-error" required>
           ${selectableCategories
             .map((c) => `<option value="${escapeHtml(c.categoryId)}">${escapeHtml(c.name)}</option>`)
             .join('')}
         </select>
-        <span class="nl-field-error" data-error-for="categoryId" hidden></span>
+        <span id="bgt-category-error" class="nl-field-error" data-error-for="categoryId" hidden></span>
       </div>
     `;
 
@@ -248,9 +248,9 @@ function openBudgetModal(existingBudget, selectableCategories, ctx, onSaved) {
       ${categoryField}
       <div class="nl-field">
         <label for="bgt-amount" class="nl-label">Monthly limit (${escapeHtml(currency)})</label>
-        <input id="bgt-amount" name="monthlyAmount" type="text" inputmode="decimal" class="nl-input tabular-nums" value="${escapeHtml(initialAmount)}" placeholder="500.00" required autofocus>
-        <span class="nl-help-text">Must be greater than 0.00 with up to 2 decimal places.</span>
-        <span class="nl-field-error" data-error-for="monthlyAmount" hidden></span>
+        <input id="bgt-amount" name="monthlyAmount" type="text" inputmode="decimal" class="nl-input tabular-nums" value="${escapeHtml(initialAmount)}" placeholder="500.00" enterkeyhint="done" aria-describedby="bgt-amount-help" data-error="bgt-amount-error" required autofocus>
+        <span id="bgt-amount-help" class="nl-help-text">Must be greater than 0.00 with up to 2 decimal places.</span>
+        <span id="bgt-amount-error" class="nl-field-error" data-error-for="monthlyAmount" hidden></span>
       </div>
       <div class="flex flex-wrap justify-end gap-2 pt-2">
         <button type="button" id="bgt-modal-cancel" class="nl-btn nl-btn-secondary">Cancel</button>

@@ -148,7 +148,7 @@ Error messages returned to the browser must be plain, helpful language and never
 
 - **Passwords & OTPs:** Hash passwords with `bcryptjs` (cost factor `10` in test/dev or configurable `BCRYPT_ROUNDS` defaulting to `12` in production). Hash 6-digit OTPs before persistence (`ResetOtp.codeHash`). Never store or log plaintext passwords, password hashes, session IDs, or real SMTP OTPs.
 - **XSS prevention:** Frontend DOM rendering must use `textContent` or explicit HTML escaping (`escapeHtml()`) for all user-supplied strings (`account.name`, `category.name`, `record.note`, `user.email`). Never pass raw user strings to `innerHTML`.
-- **Headers & cookies:** Use `helmet` with an explicit Content Security Policy (`scriptSrc: ["'self'", 'https://cdn.tailwindcss.com']`, `styleSrc: ["'self'", "'unsafe-inline'"]`, serving `chart.js` locally from `/vendor/chart.umd.js`), `HttpOnly`, `SameSite=Lax`, and `Secure` (enabled when `COOKIE_SECURE=true` / HTTPS in production).
+- **Headers & cookies:** Use `helmet` with an explicit Content Security Policy (`scriptSrc: ["'self'"]`, `styleSrc: ["'self'", "'unsafe-inline'"]`, serving locally compiled `/css/tailwind.css` and `chart.js` from `/vendor/chart.umd.js`), `HttpOnly`, `SameSite=Lax`, and `Secure` (enabled when `COOKIE_SECURE=true` / HTTPS in production).
 
 ---
 

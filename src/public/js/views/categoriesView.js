@@ -180,11 +180,11 @@ function openCategoryFormModal(category, ctx, onSaved) {
     : `
       <div class="nl-field">
         <label for="cat-type" class="nl-label">Category type</label>
-        <select id="cat-type" name="type" class="nl-select" required>
+        <select id="cat-type" name="type" class="nl-select" data-error="cat-type-error" required>
           <option value="EXPENSE">Expense</option>
           <option value="INCOME">Income</option>
         </select>
-        <span class="nl-field-error" data-error-for="type" hidden></span>
+        <span id="cat-type-error" class="nl-field-error" data-error-for="type" hidden></span>
       </div>
     `;
 
@@ -194,9 +194,9 @@ function openCategoryFormModal(category, ctx, onSaved) {
 
       <div class="nl-field">
         <label for="cat-name" class="nl-label">Category name</label>
-        <input id="cat-name" name="name" type="text" maxlength="50" class="nl-input" value="${escapeHtml(category?.name || '')}" placeholder="For example, Subscriptions" required autofocus>
-        <span class="nl-help-text">1 to 50 characters, unique per type.</span>
-        <span class="nl-field-error" data-error-for="name" hidden></span>
+        <input id="cat-name" name="name" type="text" maxlength="50" class="nl-input" value="${escapeHtml(category?.name || '')}" placeholder="For example, Subscriptions" enterkeyhint="done" aria-describedby="cat-name-help" data-error="cat-name-error" required autofocus>
+        <span id="cat-name-help" class="nl-help-text">1 to 50 characters, unique per type.</span>
+        <span id="cat-name-error" class="nl-field-error" data-error-for="name" hidden></span>
       </div>
 
       ${typeSection}

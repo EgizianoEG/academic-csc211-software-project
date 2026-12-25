@@ -109,8 +109,8 @@ function renderLogin(container, ctx) {
         <form id="login-form" class="space-y-4" novalidate>
           <div class="nl-field">
             <label for="login-email" class="nl-label">Email address</label>
-            <input id="login-email" name="email" type="email" class="nl-input" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" required>
-            <span class="nl-field-error" data-error-for="email" hidden></span>
+            <input id="login-email" name="email" type="email" class="nl-input" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" data-error="login-email-error" required>
+            <span id="login-email-error" class="nl-field-error" data-error-for="email" hidden></span>
           </div>
 
           <div class="nl-field">
@@ -118,8 +118,8 @@ function renderLogin(container, ctx) {
               <label for="login-password" class="nl-label">Password</label>
               <button type="button" id="login-toggle-pw" class="nl-link-btn text-xs" aria-pressed="false" aria-controls="login-password">Show password</button>
             </div>
-            <input id="login-password" name="password" type="password" class="nl-input" autocomplete="current-password" required>
-            <span class="nl-field-error" data-error-for="password" hidden></span>
+            <input id="login-password" name="password" type="password" class="nl-input" autocomplete="current-password" enterkeyhint="done" data-error="login-password-error" required>
+            <span id="login-password-error" class="nl-field-error" data-error-for="password" hidden></span>
           </div>
 
           <button type="submit" id="login-submit-btn" class="nl-btn nl-btn-primary w-full">Sign in</button>
@@ -203,17 +203,17 @@ function renderRegister(container, ctx) {
         <form id="register-form" class="space-y-4" novalidate>
           <div class="nl-field">
             <label for="reg-email" class="nl-label">Email address</label>
-            <input id="reg-email" name="email" type="email" class="nl-input" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" required>
-            <span class="nl-field-error" data-error-for="email" hidden></span>
+            <input id="reg-email" name="email" type="email" class="nl-input" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" data-error="reg-email-error" required>
+            <span id="reg-email-error" class="nl-field-error" data-error-for="email" hidden></span>
           </div>
 
           <div class="nl-field">
             <label for="reg-currency" class="nl-label">Primary currency</label>
-            <select id="reg-currency" name="currency" class="nl-select" required>
+            <select id="reg-currency" name="currency" class="nl-select" data-error="reg-currency-error" required>
               ${currencyOptionsHtml}
             </select>
             <span class="nl-help-text">All accounts and reports use this currency.</span>
-            <span class="nl-field-error" data-error-for="currency" hidden></span>
+            <span id="reg-currency-error" class="nl-field-error" data-error-for="currency" hidden></span>
           </div>
 
           <div class="nl-field">
@@ -221,26 +221,26 @@ function renderRegister(container, ctx) {
               <label for="reg-password" class="nl-label">Password</label>
               <button type="button" id="reg-toggle-pw" class="nl-link-btn text-xs" aria-pressed="false" aria-controls="reg-password">Show password</button>
             </div>
-            <input id="reg-password" name="password" type="password" class="nl-input" autocomplete="new-password" minlength="8" aria-describedby="reg-pw-help" required>
             <span id="reg-pw-help" class="nl-help-text">At least 8 characters, including at least 1 letter and 1 digit.</span>
-            <span class="nl-field-error" data-error-for="password" hidden></span>
+            <input id="reg-password" name="password" type="password" class="nl-input" autocomplete="new-password" minlength="8" pattern="(?=.*[A-Za-z])(?=.*\\d).{8,}" enterkeyhint="next" aria-describedby="reg-pw-help" data-error="reg-password-error" required>
+            <span id="reg-password-error" class="nl-field-error" data-error-for="password" hidden></span>
           </div>
 
           <div class="nl-field">
             <label for="reg-password-confirm" class="nl-label">Confirm password</label>
-            <input id="reg-password-confirm" name="passwordConfirm" type="password" class="nl-input" autocomplete="new-password" required>
-            <span class="nl-field-error" data-error-for="passwordConfirm" hidden></span>
+            <input id="reg-password-confirm" name="passwordConfirm" type="password" class="nl-input" autocomplete="new-password" enterkeyhint="done" data-error="reg-password-confirm-error" required>
+            <span id="reg-password-confirm-error" class="nl-field-error" data-error-for="passwordConfirm" hidden></span>
           </div>
 
           <div class="space-y-1">
             <div class="flex items-start gap-2.5">
-              <input id="reg-terms" name="acceptTerms" type="checkbox" class="mt-1 h-5 w-5 shrink-0" required>
+              <input id="reg-terms" name="acceptTerms" type="checkbox" class="mt-1 h-5 w-5 shrink-0" data-error="reg-terms-error" required>
               <label for="reg-terms" class="text-sm leading-snug">
                 I accept the Netleft Terms of Use and Privacy Notice.
               </label>
             </div>
             <button type="button" id="reg-view-legal" class="nl-link-btn text-xs">Read Privacy Notice and Terms</button>
-            <span class="nl-field-error block" data-error-for="acceptTerms" hidden></span>
+            <span id="reg-terms-error" class="nl-field-error block" data-error-for="acceptTerms" hidden></span>
           </div>
 
           <button type="submit" id="register-submit-btn" class="nl-btn nl-btn-primary w-full">Create account</button>
@@ -338,7 +338,7 @@ function renderForgotPassword(container, ctx) {
         <form id="forgot-request-form" class="space-y-3" novalidate>
           <div class="nl-field">
             <label for="forgot-email" class="nl-label">Registered email address</label>
-            <input id="forgot-email" name="email" type="email" class="nl-input" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" required>
+            <input id="forgot-email" name="email" type="email" class="nl-input" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" required>
           </div>
           <button type="submit" id="send-otp-btn" class="nl-btn nl-btn-secondary w-full">Send reset OTP</button>
         </form>
@@ -348,20 +348,20 @@ function renderForgotPassword(container, ctx) {
         <form id="reset-password-form" class="space-y-4" novalidate>
           <div class="nl-field">
             <label for="reset-otp" class="nl-label">6-digit OTP</label>
-            <input id="reset-otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="\\d{6}" maxlength="6" class="nl-input tabular-nums" placeholder="6-digit code" required>
-            <span class="nl-field-error" data-error-for="otp" hidden></span>
+            <input id="reset-otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="\\d{6}" maxlength="6" class="nl-input tabular-nums" placeholder="6-digit code" enterkeyhint="next" data-error="reset-otp-error" required>
+            <span id="reset-otp-error" class="nl-field-error" data-error-for="otp" hidden></span>
           </div>
 
           <div class="nl-field">
             <label for="reset-new-pw" class="nl-label">New password</label>
-            <input id="reset-new-pw" name="newPassword" type="password" class="nl-input" autocomplete="new-password" minlength="8" required>
-            <span class="nl-help-text">At least 8 characters, with at least 1 letter and 1 digit.</span>
-            <span class="nl-field-error" data-error-for="newPassword" hidden></span>
+            <span id="reset-pw-help" class="nl-help-text">At least 8 characters, with at least 1 letter and 1 digit.</span>
+            <input id="reset-new-pw" name="newPassword" type="password" class="nl-input" autocomplete="new-password" minlength="8" pattern="(?=.*[A-Za-z])(?=.*\\d).{8,}" enterkeyhint="next" aria-describedby="reset-pw-help" data-error="reset-new-pw-error" required>
+            <span id="reset-new-pw-error" class="nl-field-error" data-error-for="newPassword" hidden></span>
           </div>
 
           <div class="nl-field">
             <label for="reset-confirm-pw" class="nl-label">Confirm new password</label>
-            <input id="reset-confirm-pw" name="confirmPassword" type="password" class="nl-input" autocomplete="new-password" required>
+            <input id="reset-confirm-pw" name="confirmPassword" type="password" class="nl-input" autocomplete="new-password" enterkeyhint="done" required>
           </div>
 
           <button type="submit" id="reset-submit-btn" class="nl-btn nl-btn-primary w-full">Update password</button>

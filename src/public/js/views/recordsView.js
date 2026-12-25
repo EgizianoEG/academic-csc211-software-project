@@ -143,7 +143,7 @@ export async function renderRecordsView(container, ctx) {
               </div>
               <div class="nl-field">
                 <label for="flt-search" class="nl-label">Note search</label>
-                <input id="flt-search" name="search" type="search" class="nl-input" placeholder="Search note text">
+                <input id="flt-search" name="search" type="search" enterkeyhint="search" class="nl-input" placeholder="Search note text">
               </div>
               <div class="nl-field">
                 <label for="flt-sort-by" class="nl-label">Sort by</label>
@@ -480,21 +480,21 @@ export async function renderRecordsView(container, ctx) {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="nl-field">
             <label for="rec-date" class="nl-label">Date</label>
-            <input id="rec-date" name="date" type="date" class="nl-input tabular-nums" value="${escapeHtml(existingRecord?.date || today)}" required>
+            <input id="rec-date" name="date" type="date" class="nl-input tabular-nums" value="${escapeHtml(existingRecord?.date || today)}" data-error="rec-date-error" required>
             <span id="rec-upcoming-hint" class="nl-help-text" hidden>Future date: marked as Upcoming and excluded from settled balances until ${escapeHtml(today)}.</span>
-            <span class="nl-field-error" data-error-for="date" hidden></span>
+            <span id="rec-date-error" class="nl-field-error" data-error-for="date" hidden></span>
           </div>
 
           <div class="nl-field">
             <label for="rec-amount" class="nl-label">Amount (${escapeHtml(currency)})</label>
-            <input id="rec-amount" name="amount" type="text" inputmode="decimal" class="nl-input tabular-nums" value="${existingRecord ? escapeHtml(minorStringToMajorInput(existingRecord.amount)) : ''}" placeholder="25.50" required autofocus>
-            <span class="nl-field-error" data-error-for="amount" hidden></span>
+            <input id="rec-amount" name="amount" type="text" inputmode="decimal" class="nl-input tabular-nums" value="${existingRecord ? escapeHtml(minorStringToMajorInput(existingRecord.amount)) : ''}" placeholder="25.50" enterkeyhint="next" data-error="rec-amount-error" required autofocus>
+            <span id="rec-amount-error" class="nl-field-error" data-error-for="amount" hidden></span>
           </div>
         </div>
 
         <div class="nl-field">
           <label for="rec-account" id="rec-account-label" class="nl-label">Account</label>
-          <select id="rec-account" name="accountId" class="nl-select" required>
+          <select id="rec-account" name="accountId" class="nl-select" data-error="rec-account-error" required>
             ${selectableAccounts
               .map(
                 (a) =>
@@ -502,12 +502,12 @@ export async function renderRecordsView(container, ctx) {
               )
               .join('')}
           </select>
-          <span class="nl-field-error" data-error-for="accountId" hidden></span>
+          <span id="rec-account-error" class="nl-field-error" data-error-for="accountId" hidden></span>
         </div>
 
         <div id="rec-dest-field" class="nl-field" hidden>
           <label for="rec-dest-account" class="nl-label">Destination account</label>
-          <select id="rec-dest-account" name="destinationAccountId" class="nl-select">
+          <select id="rec-dest-account" name="destinationAccountId" class="nl-select" data-error="rec-dest-account-error">
             <option value="">Select destination account</option>
             ${selectableAccounts
               .map(
@@ -516,19 +516,19 @@ export async function renderRecordsView(container, ctx) {
               )
               .join('')}
           </select>
-          <span class="nl-field-error" data-error-for="destinationAccountId" hidden></span>
+          <span id="rec-dest-account-error" class="nl-field-error" data-error-for="destinationAccountId" hidden></span>
         </div>
 
         <div id="rec-category-field" class="nl-field">
           <label for="rec-category" class="nl-label">Category</label>
-          <select id="rec-category" name="categoryId" class="nl-select"></select>
-          <span class="nl-field-error" data-error-for="categoryId" hidden></span>
+          <select id="rec-category" name="categoryId" class="nl-select" data-error="rec-category-error"></select>
+          <span id="rec-category-error" class="nl-field-error" data-error-for="categoryId" hidden></span>
         </div>
 
         <div class="nl-field">
           <label for="rec-note" class="nl-label">Note (optional)</label>
-          <input id="rec-note" name="note" type="text" maxlength="255" class="nl-input" value="${escapeHtml(existingRecord?.note || '')}" placeholder="Up to 255 characters">
-          <span class="nl-field-error" data-error-for="note" hidden></span>
+          <input id="rec-note" name="note" type="text" maxlength="255" class="nl-input" value="${escapeHtml(existingRecord?.note || '')}" placeholder="Up to 255 characters" enterkeyhint="done" data-error="rec-note-error">
+          <span id="rec-note-error" class="nl-field-error" data-error-for="note" hidden></span>
         </div>
 
         <div class="flex flex-wrap justify-end gap-2 pt-2">
