@@ -194,8 +194,8 @@ function openCategoryFormModal(category, ctx, onSaved) {
 
       <div class="nl-field">
         <label for="cat-name" class="nl-label">Category name</label>
-        <input id="cat-name" name="name" type="text" maxlength="50" class="nl-input" value="${escapeHtml(category?.name || '')}" placeholder="For example, Subscriptions" enterkeyhint="done" aria-describedby="cat-name-help" data-error="cat-name-error" required autofocus>
         <span id="cat-name-help" class="nl-help-text">1 to 50 characters, unique per type.</span>
+        <input id="cat-name" name="name" type="text" maxlength="50" class="nl-input" value="${escapeHtml(category?.name || '')}" placeholder="For example, Subscriptions" enterkeyhint="done" aria-describedby="cat-name-help" data-error="cat-name-error" required autofocus>
         <span id="cat-name-error" class="nl-field-error" data-error-for="name" hidden></span>
       </div>
 

@@ -209,10 +209,10 @@ function renderRegister(container, ctx) {
 
           <div class="nl-field">
             <label for="reg-currency" class="nl-label">Primary currency</label>
-            <select id="reg-currency" name="currency" class="nl-select" data-error="reg-currency-error" required>
+            <span id="reg-currency-help" class="nl-help-text">All accounts and reports use this currency.</span>
+            <select id="reg-currency" name="currency" class="nl-select" aria-describedby="reg-currency-help" data-error="reg-currency-error" required>
               ${currencyOptionsHtml}
             </select>
-            <span class="nl-help-text">All accounts and reports use this currency.</span>
             <span id="reg-currency-error" class="nl-field-error" data-error-for="currency" hidden></span>
           </div>
 

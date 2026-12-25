@@ -248,8 +248,8 @@ function openBudgetModal(existingBudget, selectableCategories, ctx, onSaved) {
       ${categoryField}
       <div class="nl-field">
         <label for="bgt-amount" class="nl-label">Monthly limit (${escapeHtml(currency)})</label>
-        <input id="bgt-amount" name="monthlyAmount" type="text" inputmode="decimal" class="nl-input tabular-nums" value="${escapeHtml(initialAmount)}" placeholder="500.00" enterkeyhint="done" aria-describedby="bgt-amount-help" data-error="bgt-amount-error" required autofocus>
         <span id="bgt-amount-help" class="nl-help-text">Must be greater than 0.00 with up to 2 decimal places.</span>
+        <input id="bgt-amount" name="monthlyAmount" type="text" inputmode="decimal" class="nl-input tabular-nums" value="${escapeHtml(initialAmount)}" placeholder="500.00" enterkeyhint="done" aria-describedby="bgt-amount-help" data-error="bgt-amount-error" required autofocus>
         <span id="bgt-amount-error" class="nl-field-error" data-error-for="monthlyAmount" hidden></span>
       </div>
       <div class="flex flex-wrap justify-end gap-2 pt-2">
